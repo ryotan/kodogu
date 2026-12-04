@@ -9,6 +9,7 @@
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/routing/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/foundation/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/resident/foundation/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/resident/startup/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/codec/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/crypto/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/store/src" isTestSource="false" />

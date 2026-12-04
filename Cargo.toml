@@ -12,6 +12,7 @@ members = [
   'kernel/crypto',
   'kernel/store',
   'apps/resident/foundation',
+  'apps/resident/startup',
   'apps/desktop/foundation/src-tauri',
   'apps/desktop/app-root/src-tauri',
 ]
@@ -26,6 +27,7 @@ unused_dependencies = "allow"
 [workspace.dependencies]
 # Workspace members
 kodogu-desktop-foundation = { path = './apps/desktop/foundation/src-tauri' }
+kodogu-resident = { path = './apps/resident/startup' }
 kodogu-resident-foundation = { path = './apps/resident/foundation' }
 store = { path = './kernel/store' }
 
