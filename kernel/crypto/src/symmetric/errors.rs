@@ -22,7 +22,6 @@ pub enum SymmetricCipherError {
         cipher: SymmetricCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
@@ -32,7 +31,6 @@ pub enum SymmetricCipherError {
         cipher: SymmetricCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
@@ -42,7 +40,6 @@ pub enum SymmetricCipherError {
         cipher: SymmetricCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 

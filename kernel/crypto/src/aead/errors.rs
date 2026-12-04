@@ -22,7 +22,6 @@ pub enum AeadError {
         cipher: AeadCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
@@ -32,7 +31,6 @@ pub enum AeadError {
         cipher: AeadCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
@@ -46,7 +44,6 @@ pub enum AeadError {
         cipher: AeadCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
