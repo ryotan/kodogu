@@ -2796,6 +2796,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "kodogu-resident"
+version = "0.1.0"
+dependencies = [
+ "kodogu-resident-foundation",
+ "redb",
+ "suzunari-error",
+ "tempfile",
+]
+
+[[package]]
 name = "kodogu-resident-foundation"
 version = "0.1.0"
 dependencies = [
