@@ -15,6 +15,9 @@ members = [
   'apps/resident/startup',
   'apps/desktop/foundation/src-tauri',
   'apps/desktop/app-root/src-tauri',
+  'apps/desktop/injection/src-tauri',
+  'apps/desktop/injection-macros/src-tauri',
+  'apps/desktop/tauri-test',
 ]
 
 [workspace.lints.rust]
@@ -27,11 +30,17 @@ unused_dependencies = "allow"
 [workspace.dependencies]
 # Workspace members
 kodogu-desktop-foundation = { path = './apps/desktop/foundation/src-tauri' }
+kodogu-desktop-injection = { path = './apps/desktop/injection/src-tauri' }
+kodogu-desktop-injection-macros = { path = './apps/desktop/injection-macros/src-tauri' }
+kodogu-desktop-tauri-test = { path = './apps/desktop/tauri-test' }
 kodogu-resident = { path = './apps/resident/startup' }
 kodogu-resident-foundation = { path = './apps/resident/foundation' }
 store = { path = './kernel/store' }
 
 # External crates
+proc-macro2 = "=1.0.106"
+quote = "=1.0.45"
+syn = { version = "=2.0.117", default-features = false, features = ["clone-impls", "derive", "parsing", "printing", "proc-macro"] }
 aes = { version = "=0.8.4", features = ["zeroize"] }
 aes-gcm = { version = "=0.10.3", features = ["zeroize"] }
 aes-gcm-siv = "=0.11.1"

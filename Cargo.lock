@@ -2796,6 +2796,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "kodogu-desktop-injection"
+version = "0.1.0"
+dependencies = [
+ "kodogu-desktop-injection-macros",
+ "kodogu-desktop-tauri-test",
+ "proptest",
+ "serde_json",
+ "suzunari-error",
+ "tauri",
+ "tracing",
+]
+
+[[package]]
+name = "kodogu-desktop-injection-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "kodogu-desktop-tauri-test"
+version = "0.1.0"
+dependencies = [
+ "kodogu-desktop-injection",
+ "serde_json",
+ "tauri",
+]
+
+[[package]]
 name = "kodogu-resident"
 version = "0.1.0"
 dependencies = [
