@@ -183,6 +183,32 @@
         "vitest": "catalog:default",
       },
     },
+    "tools/example/desktop": {
+      "name": "@kodogu/example-desktop",
+      "version": "0.1.0",
+      "dependencies": {
+        "@kodogu/desktop-injection": "workspace:*",
+        "@kodogu/desktop-routing": "workspace:*",
+        "@tanstack/react-query": "catalog:default",
+        "@tanstack/react-router": "catalog:default",
+        "@tauri-apps/api": "catalog:default",
+        "react": "catalog:default",
+      },
+      "devDependencies": {
+        "@kodogu/eslint-config": "workspace:*",
+        "@kodogu/tsconfig": "workspace:*",
+        "@kodogu/vitest-config": "workspace:*",
+        "@types/react": "catalog:default",
+        "@vitest/browser-playwright": "catalog:default",
+        "@vitest/coverage-v8": "catalog:default",
+        "eslint": "catalog:default",
+        "react-dom": "catalog:default",
+        "typescript": "catalog:default",
+        "vite": "catalog:default",
+        "vitest": "catalog:default",
+        "vitest-browser-react": "catalog:default",
+      },
+    },
   },
   "trustedDependencies": [
     "@biomejs/biome",
@@ -454,6 +480,8 @@
     "@kodogu/desktop-routing": ["@kodogu/desktop-routing@workspace:apps/desktop/routing"],
 
     "@kodogu/eslint-config": ["@kodogu/eslint-config@workspace:tooling/eslint-config"],
+
+    "@kodogu/example-desktop": ["@kodogu/example-desktop@workspace:tools/example/desktop"],
 
     "@kodogu/storybook-config": ["@kodogu/storybook-config@workspace:tooling/storybook-config"],
 

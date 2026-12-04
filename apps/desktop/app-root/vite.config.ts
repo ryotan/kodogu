@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import react from '@vitejs/plugin-react';
 import {defineConfig} from 'vite';
 
-import router from '@tanstack/router-plugin/vite';
+import router, {tanstackRouterGenerator} from '@tanstack/router-plugin/vite';
 
 const VITE_DEFAULT_PORT = 5173;
 
@@ -21,6 +21,10 @@ const port =
 
 // The route definitions are in the package `routing`, outside this package and outside Vite's root.
 const routesDirectory = path.resolve(dirname, '../routing/src/routes');
+const testFiles = '\\.(spec|test|story)\\.[tj]sx?$';
+// The example of a tool exists in tests only: the application's route tree leaves its routes out, and a second tree,
+// which the example's tests select by the condition `kodogu-example-routes`, has them.
+const exampleRoutes = '^example$';
 
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
@@ -30,7 +34,13 @@ export default defineConfig(() => ({
       autoCodeSplitting: true,
       routesDirectory,
       generatedRouteTree: path.resolve(dirname, '../routing/gen/router/routes.ts'),
-      routeFileIgnorePattern: '\\.(spec|test|story)\\.[tj]sx?$',
+      routeFileIgnorePattern: `${testFiles}|${exampleRoutes}`,
+    }),
+    tanstackRouterGenerator({
+      target: 'react',
+      routesDirectory,
+      generatedRouteTree: path.resolve(dirname, '../routing/gen/router/routes-with-example.ts'),
+      routeFileIgnorePattern: testFiles,
     }),
     react(),
     {

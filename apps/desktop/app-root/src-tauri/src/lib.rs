@@ -218,3 +218,53 @@ mod assembling {
         assert!(matches!(result, Err(RunError::ResidentAssemble { .. })), "{:?}", result.err());
     }
 }
+
+#[cfg(test)]
+mod tests {
+    //! How this startup takes a tool in, shown with the example of a tool: one `add_package` of the package that the
+    //! tool's build makes from what its command receives.
+
+    use std::sync::Arc;
+
+    use example_desktop::types::{Greet, GreetInput, GreetOutput};
+    use kodogu_desktop_injection::OnDuplicate;
+    use kodogu_desktop_tauri_test::{Rejection, invoke, pending_app};
+    use serde_json::{Value, json};
+    use tauri::test::MockRuntime;
+
+    struct Echo;
+
+    impl Greet for Echo {
+        fn greet(&self, input: GreetInput) -> GreetOutput {
+            GreetOutput { message: format!("echo {}", input.name) }
+        }
+    }
+
+    fn greet(app: &tauri::App<MockRuntime>) -> Result<Value, Rejection> {
+        let webview = tauri::WebviewWindowBuilder::new(app, "test", Default::default())
+            .build()
+            .unwrap();
+        invoke(&webview, "greet_with_the_example", json!({"name": "KoDoGu"}))
+    }
+
+    #[test]
+    fn a_tools_command_receives_what_the_startup_handed_over() {
+        let app = pending_app(OnDuplicate::Reject)
+            .add_package(example_desktop::build(example_desktop::Dependencies {
+                greet: Arc::new(Echo),
+            }))
+            .build()
+            .unwrap();
+
+        assert_eq!(greet(&app), Ok(json!("echo KoDoGu")));
+    }
+
+    /// A tool that the startup does not take in has no command in the application. Its command cannot be in the
+    /// application without what it receives, because both are in the one package that its build makes.
+    #[test]
+    fn a_tool_that_was_not_taken_in_has_no_command() {
+        let app = pending_app(OnDuplicate::Reject).build().unwrap();
+
+        assert_eq!(greet(&app), Err(Rejection::NotFound));
+    }
+}
