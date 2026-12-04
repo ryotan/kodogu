@@ -2,7 +2,7 @@ use super::errors::{PaddingError, SymmetricCipherError, SymmetricCiphers};
 use super::helpers::{validate_iv_length, validate_key_length};
 use super::traits::{BlockCipher, BlockDecryptor, BlockEncryptor};
 use crate::{Ciphertext, InitializationVector, Plaintext};
-use cbc::cipher::{BlockDecryptMut, BlockEncryptMut, KeyIvInit, block_padding::Pkcs7};
+use cbc::cipher::{BlockModeDecrypt, BlockModeEncrypt, KeyIvInit, block_padding::Pkcs7};
 use suzunari_error::ResultExt;
 
 const AES_BLOCK_SIZE: usize = 16;
@@ -120,7 +120,7 @@ impl BlockEncryptor for Aes128Cbc {
         let cipher = SymmetricCiphers::Aes128Cbc;
         let iv_array = validate_iv_length::<AES_BLOCK_SIZE>(iv, cipher)?;
         let encryptor = Aes128CbcEnc::new(key.into(), &iv_array.into());
-        let ciphertext = encryptor.encrypt_padded_vec_mut::<Pkcs7>(plaintext.as_bytes());
+        let ciphertext = encryptor.encrypt_padded_vec::<Pkcs7>(plaintext.as_bytes());
         Ok(Ciphertext::from(ciphertext))
     }
 }
@@ -139,7 +139,7 @@ impl BlockDecryptor for Aes128Cbc {
         let iv_array = validate_iv_length::<AES_BLOCK_SIZE>(iv, cipher)?;
         let decryptor = Aes128CbcDec::new(key.into(), &iv_array.into());
         let plaintext = decryptor
-            .decrypt_padded_vec_mut::<Pkcs7>(ciphertext.as_bytes())
+            .decrypt_padded_vec::<Pkcs7>(ciphertext.as_bytes())
             .context(PaddingError { cipher: SymmetricCiphers::Aes128Cbc })?;
         Ok(Plaintext::from(plaintext))
     }
@@ -168,7 +168,7 @@ impl BlockEncryptor for Aes256Cbc {
         let cipher = SymmetricCiphers::Aes256Cbc;
         let iv_array = validate_iv_length::<AES_BLOCK_SIZE>(iv, cipher)?;
         let encryptor = Aes256CbcEnc::new(key.into(), &iv_array.into());
-        let ciphertext = encryptor.encrypt_padded_vec_mut::<Pkcs7>(plaintext.as_bytes());
+        let ciphertext = encryptor.encrypt_padded_vec::<Pkcs7>(plaintext.as_bytes());
         Ok(Ciphertext::from(ciphertext))
     }
 }
@@ -187,7 +187,7 @@ impl BlockDecryptor for Aes256Cbc {
         let iv_array = validate_iv_length::<AES_BLOCK_SIZE>(iv, cipher)?;
         let decryptor = Aes256CbcDec::new(key.into(), &iv_array.into());
         let plaintext = decryptor
-            .decrypt_padded_vec_mut::<Pkcs7>(ciphertext.as_bytes())
+            .decrypt_padded_vec::<Pkcs7>(ciphertext.as_bytes())
             .context(PaddingError { cipher: SymmetricCiphers::Aes256Cbc })?;
         Ok(Plaintext::from(plaintext))
     }
