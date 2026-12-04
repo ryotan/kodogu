@@ -2782,6 +2782,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "kodogu-clippy-fixtures"
+version = "0.1.0"
+dependencies = [
+ "tauri",
+]
+
+[[package]]
 name = "kodogu-desktop-foundation"
 version = "0.1.0"
 dependencies = [
