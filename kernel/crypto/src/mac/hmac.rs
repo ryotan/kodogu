@@ -1,7 +1,7 @@
 use super::errors::{KeyInitFailedError, MacAlgorithms, MacError, VerificationFailedError};
 use super::traits::{Mac, MacGenerator, MacVerifier};
 use super::types::{HmacSha256Key, HmacSha384Key, HmacSha512Key, MacTag};
-use hmac::{Hmac, Mac as HmacMac};
+use hmac::{Hmac, KeyInit, Mac as HmacMac};
 use sha2::{Sha256, Sha384, Sha512};
 use suzunari_error::ResultExt;
 

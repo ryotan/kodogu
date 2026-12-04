@@ -3,7 +3,7 @@ use super::helpers::validate_key_length;
 use super::traits::{Mac, MacGenerator, MacVerifier};
 use super::types::{CmacAes128Key, CmacAes256Key, MacTag};
 use aes::{Aes128, Aes256};
-use cmac::{Cmac, Mac as CmacMac};
+use cmac::{Cmac, KeyInit, Mac as CmacMac};
 use suzunari_error::ResultExt;
 
 // CMAC output size = AES block size

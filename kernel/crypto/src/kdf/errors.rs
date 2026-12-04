@@ -87,7 +87,7 @@ pub enum KdfError {
     ConcatKdfDerivationFailed {
         algorithm: KdfAlgorithm,
         #[suzu(from)]
-        source: concat_kdf::Error,
+        source: one_step_kdf::Error,
     },
 
     /// X963KDF derivation failed (empty input or output length exceeded).

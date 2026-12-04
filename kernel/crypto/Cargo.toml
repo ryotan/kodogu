@@ -25,7 +25,7 @@ aes-gcm-siv = { workspace = true }
 argon2 = { workspace = true }
 bcrypt-pbkdf = { workspace = true }
 cbc = { workspace = true, features = ['alloc'] }
-concat-kdf = { workspace = true }
+one-step-kdf = { workspace = true }
 chacha20 = { workspace = true }
 chacha20poly1305 = { workspace = true }
 cmac = { workspace = true }
