@@ -1,0 +1,14 @@
+# Factors of ScryptParams::try_new. The cases of `scrypt_params_cases!` in types.rs are generated with
+# `pict scrypt_params.pict /e:scrypt_params.seed`.
+#
+# LogN: the lower bound of N > 1 (RFC 7914), the smallest valid value, a value not below 16 × r for r = 1, and the
+# upper bound documented by the scrypt crate.
+# R and P: zero, one, and powers of two whose products lie below, at, and above 2^30, including products of 2^32 or
+# more that wrap around in u32 to 0, below 2^30, or to 2^30, and the bounds 2^30 - 1 and u32::MAX for P.
+#
+# scrypt_params.seed adds the combinations the specification names, each with a valid value for the other factors
+# so that no other check hides it: each bound of r × p, zero r and p, log_n not below 16 × r, and the order of the
+# checks when several fail.
+LogN: 0, 1, 16, 64
+R: 0, 1, 32768, 65536
+P: 0, 1, 32768, 65536, 65537, 81920, 1073741823, 4294967295
