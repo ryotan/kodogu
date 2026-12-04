@@ -39,6 +39,9 @@ p384 = { workspace = true }
 pbkdf2 = { workspace = true }
 pkcs8 = { workspace = true, features = ["pem"] }
 poly1305 = { workspace = true }
+# Not used directly: listed so that the zeroize feature of the workspace dependency clears AES-GCM-SIV's POLYVAL state,
+# which aes-gcm-siv's own zeroize feature does not enable.
+polyval = { workspace = true }
 rand = { workspace = true }
 rsa = { workspace = true }
 sha2 = { workspace = true }
