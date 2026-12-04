@@ -245,14 +245,20 @@ impl Argon2Params {
     }
 }
 
-/// Error for [`ScryptParams::try_new`]: the `scrypt` crate rejects the parameters.
+/// Error for [`ScryptParams::try_new`].
 #[suzunari_error]
-#[suzu(visibility(pub(crate)), display("invalid scrypt parameters"))]
-pub struct ScryptParamsError {
-    source: scrypt::errors::InvalidParams,
+#[suzu(visibility(pub(crate)))]
+pub enum ScryptParamsError {
+    /// r × p is not below 2^30 (RFC 7914).
+    #[suzu(display("invalid scrypt parameters: r × p = {r} × {p} must be below 2^30"))]
+    BlockProductTooLarge { r: u32, p: u32 },
+
+    /// The `scrypt` crate rejects the parameters.
+    #[suzu(display("the scrypt crate rejects log_n = {log_n}, r = {r}, p = {p}"))]
+    Rejected { log_n: u8, r: u32, p: u32, source: scrypt::errors::InvalidParams },
 }
 
-/// Scrypt parameters, validated by the `scrypt` crate.
+/// Scrypt parameters with r × p below 2^30 (RFC 7914), otherwise validated by the `scrypt` crate.
 #[derive(Debug, Clone)]
 pub struct ScryptParams(scrypt::Params);
 
@@ -266,7 +272,7 @@ impl ScryptParams {
     ///
     /// # Panics
     ///
-    /// Panics if the `scrypt` crate rejects the parameters (see [`Self::try_new`]).
+    /// Panics if the parameters are invalid (see [`Self::try_new`]).
     pub fn new(log_n: u8, r: u32, p: u32) -> Self {
         match Self::try_new(log_n, r, p) {
             Ok(params) => params,
@@ -277,10 +283,16 @@ impl ScryptParams {
     /// Creates parameters with validation. For runtime input.
     ///
     /// # Errors
-    /// - [`ScryptParamsError`] if the `scrypt` crate rejects the parameters, e.g. zero `r` or `p`, N = 2^`log_n`
-    ///   not fitting in `usize`, or `r` × `p` not below 2^30 (RFC 7914)
+    /// - [`ScryptParamsError::BlockProductTooLarge`] if `r` × `p` is not below 2^30 (RFC 7914)
+    /// - [`ScryptParamsError::Rejected`] if the `scrypt` crate rejects the parameters, e.g. zero `r` or `p`, or
+    ///   memory for N = 2^`log_n` not fitting in `usize`
     pub fn try_new(log_n: u8, r: u32, p: u32) -> Result<Self, ScryptParamsError> {
-        scrypt::Params::new(log_n, r, p).map(Self).context(ScryptParamsSnafu)
+        // scrypt 0.12 checks r × p < 2^30 with a u32 multiplication, which panics in debug builds when the product is
+        // 2^32 or more, and in release builds can wrap around below 2^30 and pass.
+        ensure!(u64::from(r) * u64::from(p) < 1 << 30, BlockProductTooLargeSnafu { r, p });
+        scrypt::Params::new(log_n, r, p)
+            .map(Self)
+            .context(RejectedSnafu { log_n, r, p })
     }
 
     /// Returns log_n, the base-2 logarithm of the CPU/memory cost N.
@@ -514,14 +526,6 @@ mod tests {
     }
 
     #[test]
-    fn test_scrypt_params_try_new_ok() {
-        let p = ScryptParams::try_new(4, 1, 1).unwrap();
-        assert_eq!(p.log_n(), 4);
-        assert_eq!(p.r(), 1);
-        assert_eq!(p.p(), 1);
-    }
-
-    #[test]
     fn test_argon2_params_try_new_rejects() {
         // Zero memory, time, and parallelism; memory below 8 × parallelism
         for (memory_kib, time, parallelism) in [(0, 1, 1), (8, 0, 1), (8, 1, 0), (8, 1, 4)] {
@@ -532,11 +536,173 @@ mod tests {
         }
     }
 
+    // The cases are generated from scrypt_params.pict and scrypt_params.seed beside this file. Their expected outcomes
+    // follow RFC 7914 and the conditions documented by `scrypt::Params::new`, in the order `try_new` checks them.
+    macro_rules! scrypt_params_cases {
+        ($($(#[$meta:meta])* $name:ident: ($log_n:expr, $r:expr, $p:expr, $error:expr $(,)?)),+ $(,)?) => {
+            $($(#[$meta])*
+            #[test]
+            fn $name() {
+                let expected: Option<&str> = $error;
+                let actual = ScryptParams::try_new($log_n, $r, $p);
+                assert_eq!(
+                    actual.as_ref().map(|params| (params.log_n(), params.r(), params.p())).map_err(ToString::to_string),
+                    expected.map_or(Ok(($log_n, $r, $p)), |message| Err(message.to_owned())),
+                );
+            })+
+        };
+    }
+
+    scrypt_params_cases! {
+        test_scrypt_params_log_n_1_r_1_p_1: (
+            1, 1, 1, None,
+        ),
+        test_scrypt_params_log_n_16_r_1_p_1: (
+            16, 1, 1, None,
+        ),
+        test_scrypt_params_log_n_64_r_1_p_1: (
+            64, 1, 1, Some("the scrypt crate rejects log_n = 64, r = 1, p = 1"),
+        ),
+        test_scrypt_params_log_n_1_r_0_p_1: (
+            1, 0, 1, Some("the scrypt crate rejects log_n = 1, r = 0, p = 1"),
+        ),
+        test_scrypt_params_log_n_1_r_1_p_0: (
+            1, 1, 0, Some("the scrypt crate rejects log_n = 1, r = 1, p = 0"),
+        ),
+        test_scrypt_params_log_n_1_r_1_p_1073741823: (
+            1, 1, 1073741823, None,
+        ),
+        test_scrypt_params_log_n_1_r_32768_p_32768: (
+            1, 32768, 32768, Some("invalid scrypt parameters: r × p = 32768 × 32768 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_1_r_65536_p_65536: (
+            1, 65536, 65536, Some("invalid scrypt parameters: r × p = 65536 × 65536 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_1_r_65536_p_65537: (
+            1, 65536, 65537, Some("invalid scrypt parameters: r × p = 65536 × 65537 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_1_r_65536_p_81920: (
+            1, 65536, 81920, Some("invalid scrypt parameters: r × p = 65536 × 81920 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_1_r_0_p_4294967295: (
+            1, 0, 4294967295, Some("the scrypt crate rejects log_n = 1, r = 0, p = 4294967295"),
+        ),
+        test_scrypt_params_log_n_0_r_1_p_1: (
+            0, 1, 1, None,
+        ),
+        test_scrypt_params_log_n_0_r_0_p_1: (
+            0, 0, 1, Some("the scrypt crate rejects log_n = 0, r = 0, p = 1"),
+        ),
+        test_scrypt_params_log_n_0_r_32768_p_32768: (
+            0, 32768, 32768, Some("invalid scrypt parameters: r × p = 32768 × 32768 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_64_r_32768_p_32768: (
+            64, 32768, 32768, Some("invalid scrypt parameters: r × p = 32768 × 32768 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_64_r_0_p_1: (
+            64, 0, 1, Some("the scrypt crate rejects log_n = 64, r = 0, p = 1"),
+        ),
+        test_scrypt_params_log_n_0_r_65536_p_1073741823: (
+            0, 65536, 1073741823, Some("invalid scrypt parameters: r × p = 65536 × 1073741823 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_16_r_32768_p_81920: (
+            16, 32768, 81920, Some("invalid scrypt parameters: r × p = 32768 × 81920 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_0_r_32768_p_65536: (
+            0, 32768, 65536, Some("invalid scrypt parameters: r × p = 32768 × 65536 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_16_r_1_p_4294967295: (
+            16, 1, 4294967295, Some("invalid scrypt parameters: r × p = 1 × 4294967295 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_64_r_65536_p_1: (
+            64, 65536, 1, Some("the scrypt crate rejects log_n = 64, r = 65536, p = 1"),
+        ),
+        test_scrypt_params_log_n_16_r_0_p_0: (
+            16, 0, 0, Some("the scrypt crate rejects log_n = 16, r = 0, p = 0"),
+        ),
+        test_scrypt_params_log_n_0_r_0_p_65537: (
+            0, 0, 65537, Some("the scrypt crate rejects log_n = 0, r = 0, p = 65537"),
+        ),
+        test_scrypt_params_log_n_64_r_32768_p_0: (
+            64, 32768, 0, Some("the scrypt crate rejects log_n = 64, r = 32768, p = 0"),
+        ),
+        test_scrypt_params_log_n_64_r_1_p_65536: (
+            64, 1, 65536, Some("the scrypt crate rejects log_n = 64, r = 1, p = 65536"),
+        ),
+        test_scrypt_params_log_n_64_r_65536_p_4294967295: (
+            64, 65536, 4294967295, Some("invalid scrypt parameters: r × p = 65536 × 4294967295 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_16_r_1_p_32768: (
+            16, 1, 32768, None,
+        ),
+        test_scrypt_params_log_n_16_r_0_p_65536: (
+            16, 0, 65536, Some("the scrypt crate rejects log_n = 16, r = 0, p = 65536"),
+        ),
+        test_scrypt_params_log_n_64_r_0_p_32768: (
+            64, 0, 32768, Some("the scrypt crate rejects log_n = 64, r = 0, p = 32768"),
+        ),
+        test_scrypt_params_log_n_16_r_65536_p_0: (
+            16, 65536, 0, Some("the scrypt crate rejects log_n = 16, r = 65536, p = 0"),
+        ),
+        test_scrypt_params_log_n_0_r_32768_p_4294967295: (
+            0, 32768, 4294967295, Some("invalid scrypt parameters: r × p = 32768 × 4294967295 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_16_r_32768_p_1: (
+            16, 32768, 1, None,
+        ),
+        test_scrypt_params_log_n_64_r_32768_p_65537: (
+            64, 32768, 65537, Some("invalid scrypt parameters: r × p = 32768 × 65537 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_16_r_32768_p_1073741823: (
+            16, 32768, 1073741823, Some("invalid scrypt parameters: r × p = 32768 × 1073741823 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_64_r_0_p_1073741823: (
+            64, 0, 1073741823, Some("the scrypt crate rejects log_n = 64, r = 0, p = 1073741823"),
+        ),
+        test_scrypt_params_log_n_0_r_1_p_81920: (
+            0, 1, 81920, None,
+        ),
+        test_scrypt_params_log_n_16_r_1_p_65537: (
+            16, 1, 65537, None,
+        ),
+        test_scrypt_params_log_n_64_r_0_p_81920: (
+            64, 0, 81920, Some("the scrypt crate rejects log_n = 64, r = 0, p = 81920"),
+        ),
+        test_scrypt_params_log_n_64_r_65536_p_32768: (
+            64, 65536, 32768, Some("invalid scrypt parameters: r × p = 65536 × 32768 must be below 2^30"),
+        ),
+        test_scrypt_params_log_n_0_r_32768_p_0: (
+            0, 32768, 0, Some("the scrypt crate rejects log_n = 0, r = 32768, p = 0"),
+        ),
+    }
+
     #[test]
-    fn test_scrypt_params_try_new_rejects() {
-        // Zero r and p; N = 2^log_n not fitting in usize; r × p not below 2^30
-        for (log_n, r, p) in [(4, 0, 1), (4, 1, 0), (64, 1, 1), (4, 1 << 15, 1 << 15)] {
-            assert!(ScryptParams::try_new(log_n, r, p).is_err(), "{log_n}, {r}, {p}");
+    fn test_scrypt_params_rejected_by_scrypt_keep_its_error_as_source() {
+        let error = ScryptParams::try_new(4, 0, 1).unwrap_err();
+        let source = std::error::Error::source(&error)
+            .and_then(|source| source.downcast_ref::<scrypt::errors::InvalidParams>());
+        assert_eq!(source, Some(&scrypt::errors::InvalidParams));
+    }
+
+    #[test]
+    fn test_scrypt_params_rejected_block_product_has_no_source() {
+        let error = ScryptParams::try_new(4, 1 << 16, 1 << 16).unwrap_err();
+        assert!(std::error::Error::source(&error).is_none());
+    }
+
+    // The memory checks of the `scrypt` crate depend on the width of usize; with log_n = 4 they reject none of these
+    // parameters on 64-bit targets.
+    #[cfg(target_pointer_width = "64")]
+    proptest::proptest! {
+        #[test]
+        fn test_scrypt_params_accept_exactly_nonzero_r_and_p_with_block_product_below_2_30(
+            r in proptest::prop_oneof![proptest::prelude::Just(0u32), 1u32..=1 << 17, proptest::prelude::any::<u32>()],
+            p in proptest::prop_oneof![proptest::prelude::Just(0u32), 1u32..=1 << 17, proptest::prelude::any::<u32>()],
+        ) {
+            proptest::prop_assert_eq!(
+                ScryptParams::try_new(4, r, p).is_ok(),
+                r > 0 && p > 0 && u64::from(r) * u64::from(p) < 1 << 30,
+            );
         }
     }
 
@@ -577,14 +743,6 @@ mod tests {
     }
 
     #[test]
-    fn test_scrypt_params_error_display() {
-        assert_eq!(
-            ScryptParams::try_new(4, 0, 1).unwrap_err().to_string(),
-            "invalid scrypt parameters"
-        );
-    }
-
-    #[test]
     fn test_bcrypt_pbkdf_params_error_display() {
         assert_eq!(
             BcryptPbkdfParams::try_new(0).unwrap_err().to_string(),
@@ -615,7 +773,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "invalid scrypt parameters")]
+    #[should_panic(expected = "the scrypt crate rejects log_n = 4, r = 0, p = 1")]
     fn test_scrypt_params_new_invalid_panics() {
         ScryptParams::new(4, 0, 1);
     }
