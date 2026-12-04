@@ -35,6 +35,7 @@ aes-gcm = { version = "=0.11.1", features = ["zeroize"] }
 aes-gcm-siv = { version = "=0.12.1", features = ["zeroize"] }
 argon2 = { version = "=0.6.0", features = ["zeroize"] }
 bcrypt-pbkdf = { version = "=0.11.0", features = ["zeroize"] }
+blowfish = { version = "=0.10.0", features = ["zeroize"] }
 bs58 = "=0.5.1"
 cbc = { version = "=0.2.1", features = ["zeroize"] }
 chacha20 = { version = "=0.10.2", features = ["zeroize"] }
