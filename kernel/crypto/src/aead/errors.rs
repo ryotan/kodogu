@@ -38,11 +38,7 @@ pub enum AeadError {
 
     /// Authentication failed during decryption
     #[suzu(display("{cipher:?}: authentication failed"))]
-    AuthenticationFailed {
-        cipher: AeadCiphers,
-        #[suzu(from)]
-        source: aead::Error,
-    },
+    AuthenticationFailed { cipher: AeadCiphers, source: aead::Error },
 
     /// Invalid authentication tag length
     #[suzu(display("{cipher:?}: invalid tag length {actual} bytes (expected {expected} bytes)"))]

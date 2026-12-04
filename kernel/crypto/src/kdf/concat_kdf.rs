@@ -39,7 +39,7 @@ impl KeyDeriver for ConcatKdfSha256 {
     ) -> Result<DerivedKey, Self::Error> {
         let length = length.get();
         let mut okm = Zeroizing::new(vec![0u8; length]);
-        concat_kdf::derive_key_into::<Sha256>(input, info, &mut okm)
+        one_step_kdf::derive_key_into::<Sha256>(input, info, &mut okm)
             .context(ConcatKdfDerivationFailedError { algorithm: KdfAlgorithm::ConcatKdfSha256 })?;
         Ok(DerivedKey::new(std::mem::take(&mut okm)))
     }
@@ -78,7 +78,7 @@ impl KeyDeriver for ConcatKdfSha384 {
     ) -> Result<DerivedKey, Self::Error> {
         let length = length.get();
         let mut okm = Zeroizing::new(vec![0u8; length]);
-        concat_kdf::derive_key_into::<Sha384>(input, info, &mut okm)
+        one_step_kdf::derive_key_into::<Sha384>(input, info, &mut okm)
             .context(ConcatKdfDerivationFailedError { algorithm: KdfAlgorithm::ConcatKdfSha384 })?;
         Ok(DerivedKey::new(std::mem::take(&mut okm)))
     }
@@ -184,7 +184,7 @@ mod tests {
 
     #[test]
     fn test_concat_kdf_sha256_empty_secret_returns_error() {
-        // concat_kdf treats zero-length secret as an error
+        // one_step_kdf treats a zero-length secret as an error
         let result = ConcatKdfSha256.derive(b"", b"info", LEN32);
         assert!(matches!(result, Err(KdfError::ConcatKdfDerivationFailed { .. })));
     }
