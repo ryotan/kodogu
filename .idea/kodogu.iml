@@ -19,6 +19,7 @@
       <sourceFolder url="file://$MODULE_DIR$/kernel/store/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/codec/tests" isTestSource="true" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/crypto/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/app-root/src-tauri/tests" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
       <excludeFolder url="file://$MODULE_DIR$/coverage" />
       <excludeFolder url="file://$MODULE_DIR$/.vitest-reports" />
