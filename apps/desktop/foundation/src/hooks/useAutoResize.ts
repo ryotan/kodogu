@@ -1,6 +1,7 @@
 import {useCallback} from 'react';
 
-import {resizePopover} from '#commands/popover';
+import type {PopoverCommands} from '#commands/createPopoverCommands';
+import {useFoundationContext} from '#hooks/useFoundationContext';
 import {reportError} from '#reportError';
 
 type WindowSizeMeasurement = {
@@ -33,8 +34,8 @@ function measureDesiredWindowSize(entry: ResizeObserverEntry): WindowSizeMeasure
   return {windowInnerWidth, windowInnerHeight, scrollAreaHeight, chromeHeight, contentHeight, desiredHeight};
 }
 
-function invokeResizePopoverCommand(measurement: WindowSizeMeasurement) {
-  resizePopover(measurement.windowInnerWidth, measurement.desiredHeight).catch((e: unknown) => {
+function invokeResizePopoverCommand(popoverCommands: PopoverCommands, measurement: WindowSizeMeasurement) {
+  popoverCommands.resize(measurement.windowInnerWidth, measurement.desiredHeight).catch((e: unknown) => {
     reportError('Failed to resize popover window', e);
   });
 }
@@ -52,41 +53,45 @@ function invokeResizePopoverCommand(measurement: WindowSizeMeasurement) {
 // Uses React 19 cleanup callback ref: returning a cleanup function from the
 // ref callback lets all state live as closure-local variables, eliminating useRef.
 export function useAutoResize(): {resizeCallbackRef: (content: HTMLElement | null) => void} {
-  const resizeCallbackRef = useCallback((content: HTMLElement | null) => {
-    if (!content) {
-      return;
-    }
+  const {popoverCommands} = useFoundationContext();
+  const resizeCallbackRef = useCallback(
+    (content: HTMLElement | null) => {
+      if (!content) {
+        return;
+      }
 
-    let previousHeight = 0;
-    let frameRequestId = 0;
+      let previousHeight = 0;
+      let frameRequestId = 0;
 
-    const observer = new ResizeObserver(entries => {
-      // ResizeObserver may batch multiple entries; use the last one (the most recent state).
-      const entry = entries[entries.length - 1];
-      cancelAnimationFrame(frameRequestId);
-      frameRequestId = requestAnimationFrame(() => {
-        const measurement = measureDesiredWindowSize(entry);
-        if (!measurement) {
-          return;
-        }
+      const observer = new ResizeObserver(entries => {
+        // ResizeObserver may batch multiple entries; use the last one (the most recent state).
+        const entry = entries[entries.length - 1];
+        cancelAnimationFrame(frameRequestId);
+        frameRequestId = requestAnimationFrame(() => {
+          const measurement = measureDesiredWindowSize(entry);
+          if (!measurement) {
+            return;
+          }
 
-        // Only update if the content height has changed
-        if (measurement.contentHeight === previousHeight) {
-          return;
-        }
-        previousHeight = measurement.contentHeight;
+          // Only update if the content height has changed
+          if (measurement.contentHeight === previousHeight) {
+            return;
+          }
+          previousHeight = measurement.contentHeight;
 
-        invokeResizePopoverCommand(measurement);
+          invokeResizePopoverCommand(popoverCommands, measurement);
+        });
       });
-    });
-    observer.observe(content);
+      observer.observe(content);
 
-    // React 19 cleanup callback ref — called when an element detaches or ref changes.
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frameRequestId);
-    };
-  }, []);
+      // React 19 cleanup callback ref — called when an element detaches or ref changes.
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(frameRequestId);
+      };
+    },
+    [popoverCommands],
+  );
 
   return {resizeCallbackRef};
 }

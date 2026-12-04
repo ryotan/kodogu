@@ -8,6 +8,7 @@
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/app-root/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/routing/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/foundation/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection/src-tauri/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection/src-tauri/tests" isTestSource="true" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection-macros/src-tauri/src" isTestSource="false" />
