@@ -70,6 +70,10 @@ pub enum KdfError {
     #[suzu(display("Argon2id: invalid parameters"))]
     Argon2InvalidParams { source: argon2::Error },
 
+    /// Argon2id could not allocate the working memory that its memory cost requires.
+    #[suzu(display("Argon2id: not enough memory for the memory cost of {memory_kib} KiB"))]
+    Argon2OutOfMemory { memory_kib: u32, source: argon2::Error },
+
     /// Scrypt key derivation failed (output length exceeded).
     #[suzu(display("Scrypt: key derivation failed"))]
     ScryptDerivationFailed { source: ScryptInvalidOutputLen },
