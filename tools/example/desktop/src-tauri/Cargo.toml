@@ -1,0 +1,22 @@
+[package]
+name = "example-desktop"
+description = { workspace = true }
+version = { workspace = true }
+edition = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+authors = { workspace = true }
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+kodogu-desktop-injection = { workspace = true }
+example-types = { workspace = true }
+tauri = { workspace = true }
+
+[dev-dependencies]
+kodogu-desktop-tauri-test = { workspace = true }
+serde_json = { workspace = true }
+tauri = { workspace = true, features = ["test"] }

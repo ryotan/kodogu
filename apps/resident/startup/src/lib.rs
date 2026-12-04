@@ -99,6 +99,28 @@ mod tests {
         assert!(data_dir.join("kodogu.redb").is_file());
     }
 
+    /// A tool is added to the resident by a line that hands its part what it needs. The example is not a tool of
+    /// the application, so the line is written here and not in `assemble`.
+    #[test]
+    fn a_tools_part_receives_the_instance_that_the_startup_built() {
+        use example_resident::types::GreetInput;
+        use kodogu_resident_foundation::config::domain::Milliseconds;
+
+        let dir = tempfile::tempdir().unwrap();
+        let Resident { config_store } =
+            assemble(Environment { data_dir: dir.path().to_path_buf() }).unwrap();
+        let mut config = config_store.get();
+        config.popover.behavior.toggle_debounce_ms = Milliseconds(777);
+        config_store.set(config).unwrap();
+
+        let example = example_resident::build(example_resident::Dependencies {
+            config_store: Arc::clone(&config_store),
+        });
+
+        let output = example.greet.greet(GreetInput { name: "KoDoGu".to_string() });
+        assert_eq!(output.message, "Hello after 777 ms, KoDoGu");
+    }
+
     #[test]
     fn assemble_stops_at_the_directory_when_it_cannot_be_created() {
         let dir = tempfile::tempdir().unwrap();

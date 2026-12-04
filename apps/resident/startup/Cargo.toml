@@ -16,4 +16,6 @@ redb = { workspace = true }
 suzunari-error = { workspace = true }
 
 [dev-dependencies]
+# The example of a tool: a development dependency only, so it is not built into the application.
+example-resident = { workspace = true }
 tempfile = { workspace = true }
