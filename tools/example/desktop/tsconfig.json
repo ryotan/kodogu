@@ -1,0 +1,6 @@
+{
+  "extends": "@kodogu/tsconfig/react.json",
+  // The example's routes are in the route tree for tests only, which the condition selects.
+  "compilerOptions": { "customConditions": ["kodogu-example-routes"] },
+  "include": ["src"]
+}

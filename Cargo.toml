@@ -20,6 +20,11 @@ members = [
   'apps/desktop/tauri-test',
   # The calls that Clippy must reject: `cargo:lint:clippy` checks them apart from the rest of the workspace.
   'apps/desktop/clippy-fixtures',
+  # An example of a tool, for tests only: no application depends on it outside its tests.
+  'tools/example/types',
+  'tools/example/domain',
+  'tools/example/resident',
+  'tools/example/desktop/src-tauri',
 ]
 
 [workspace.lints.rust]
@@ -37,6 +42,10 @@ kodogu-desktop-injection-macros = { path = './apps/desktop/injection-macros/src-
 kodogu-desktop-tauri-test = { path = './apps/desktop/tauri-test' }
 kodogu-resident = { path = './apps/resident/startup' }
 kodogu-resident-foundation = { path = './apps/resident/foundation' }
+example-desktop = { path = './tools/example/desktop/src-tauri' }
+example-domain = { path = './tools/example/domain' }
+example-resident = { path = './tools/example/resident' }
+example-types = { path = './tools/example/types' }
 store = { path = './kernel/store' }
 
 # External crates

@@ -6,16 +6,19 @@ import type {ReactElement, ReactNode} from 'react';
 import {QueryClient, useQueryClient} from '@tanstack/react-query';
 import {createMemoryHistory, Outlet, RouterProvider} from '@tanstack/react-router';
 
-import type {RouteId, ScreenMap} from './router.ts';
+import type {FoundationRouteId, RouteId, ScreenMap} from './router.ts';
 import {BoundScreens, createAppRouter} from './router.ts';
 
-// The screens that the tests bind: each renders only its child.
-const everyRouteMap = {
+// The screens that the tests bind: each renders only its child. The route tree of the tests has the example's route
+// (`kodogu-example-routes`), as a tool's route.
+const example = '/(tools)/example/';
+const foundationMap = {
   __root__: {component: Outlet},
   '/_app': {component: Outlet},
   '/_app/': {component: Outlet},
   '/popover': {component: Outlet},
-} satisfies ScreenMap<RouteId>;
+} satisfies ScreenMap<FoundationRouteId>;
+const everyRouteMap = {...foundationMap, [example]: {component: Outlet}} satisfies ScreenMap<RouteId>;
 
 function Pass({children}: {children?: ReactNode}): ReactElement {
   return <>{children}</>;
@@ -29,6 +32,8 @@ function bind<TId extends RouteId>(screens: ScreenMap<TId>): BoundScreens<TId> {
 type Full = BoundScreens<RouteId>;
 const full: Full = bind(everyRouteMap);
 const fullAgain: Full = bind(everyRouteMap);
+const foundation = bind(foundationMap);
+const exampleOnly = bind({[example]: {component: Outlet}});
 const partial = bind({'/popover': {component: Outlet}});
 type Partial = typeof partial;
 const none = bind({});
@@ -133,6 +138,12 @@ describe('the router with every package once', () => {
     const screens = either<[Full], readonly [Full]>([full], [full] as const);
     assertType(createAppRouter({...options, screens}));
   });
+
+  // M-2: an element whose type is a union of two different bound screens, each with the tool's route.
+  it('type-checks with a union in an element whose variants each have the routes that the others lack', () => {
+    const element = either<typeof exampleOnly, Full>(exampleOnly, full);
+    assertType(createAppRouter({...options, screens: [foundation, element]}));
+  });
 });
 
 describe('the router with a package missing', () => {
@@ -163,6 +174,17 @@ describe('the router with a package missing', () => {
     const element = either<Full, None>(full, none);
     // @ts-expect-error -- one variant of the element has no screen
     assertType(createAppRouter({...options, screens: [element]}));
+  });
+
+  it("does not type-check without the tool's screens", () => {
+    // @ts-expect-error -- the tool's route has no screen
+    assertType(createAppRouter({...options, screens: [foundation]}));
+  });
+
+  it("does not type-check with a union in an element, one variant without the tool's route", () => {
+    const element = either<typeof exampleOnly, typeof foundation>(exampleOnly, foundation);
+    // @ts-expect-error -- one variant of the element has no screen for the tool's route
+    assertType(createAppRouter({...options, screens: [foundation, element]}));
   });
 });
 

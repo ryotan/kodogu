@@ -1616,6 +1616,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "example-desktop"
+version = "0.1.0"
+dependencies = [
+ "example-types",
+ "kodogu-desktop-injection",
+ "kodogu-desktop-tauri-test",
+ "serde_json",
+ "tauri",
+]
+
+[[package]]
+name = "example-domain"
+version = "0.1.0"
+dependencies = [
+ "example-types",
+]
+
+[[package]]
+name = "example-resident"
+version = "0.1.0"
+dependencies = [
+ "example-domain",
+ "example-types",
+ "kodogu-resident-foundation",
+ "redb",
+]
+
+[[package]]
+name = "example-types"
+version = "0.1.0"
+
+[[package]]
 name = "fastrand"
 version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2762,6 +2794,7 @@ dependencies = [
 name = "kodogu"
 version = "0.1.0"
 dependencies = [
+ "example-desktop",
  "kodogu-desktop-foundation",
  "kodogu-desktop-injection",
  "kodogu-desktop-tauri-test",
@@ -2842,6 +2875,7 @@ dependencies = [
 name = "kodogu-resident"
 version = "0.1.0"
 dependencies = [
+ "example-resident",
  "kodogu-resident-foundation",
  "redb",
  "suzunari-error",
