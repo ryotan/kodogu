@@ -1,0 +1,19 @@
+[package]
+name = "kodogu-resident"
+description = { workspace = true }
+version = { workspace = true }
+edition = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+authors = { workspace = true }
+
+[lints]
+workspace = true
+
+[dependencies]
+kodogu-resident-foundation = { workspace = true }
+redb = { workspace = true }
+suzunari-error = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

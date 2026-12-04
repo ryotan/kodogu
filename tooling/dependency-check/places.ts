@@ -86,6 +86,9 @@ export const allowed: Readonly<Record<PlaceName, readonly PlaceName[]>> = {
     'desktop-foundation',
     'tool-desktop',
     'resident-foundation',
+    // While the resident runs in the desktop app's process, the desktop app's startup calls the resident's startup,
+    // which alone names a tool's part for the resident. No other place may depend on a startup.
+    'resident-startup',
     'kernel',
   ],
   'cli-foundation': ['kernel', 'resident-foundation'],

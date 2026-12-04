@@ -1,0 +1,2 @@
+1
+apps/desktop/foundation/src-tauri -> apps/resident/app: desktop-foundation may not depend on resident-startup
