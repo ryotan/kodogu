@@ -51,8 +51,8 @@ description = "Build the Storybook of every package that has one"
 run = 'mise run --tag storybook "//...:storybook:build"'
 
 ["app:lint:es"]
-description = "Check the ESLint rules of every frontend package"
-run = 'mise run --tag frontend "//...:lint:es"'
+description = "Check the ESLint rules of every frontend package, and that the rules of the dependency injection reject their cases"
+run = ['mise run --tag frontend "//...:lint:es"', "bun tooling/eslint-config/check.ts"]
 
 ["app:fix:es"]
 description = "Apply the ESLint fixes of every frontend package"
