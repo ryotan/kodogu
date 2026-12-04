@@ -5,11 +5,11 @@ import {useMutation, useQueryClient} from '@tanstack/react-query';
 import type {Draft} from 'mutative';
 import {create} from 'mutative';
 
-import {setConfig} from '#commands/appConfig';
 import type {AppConfig} from '#config';
+import {useFoundationContext} from '#hooks/useFoundationContext';
 import {reportError} from '#reportError';
 
-import {appConfigQuery} from './useAppConfig';
+import {appConfigQueryKey} from './useAppConfig';
 
 type ConfigRecipe = (draft: Draft<AppConfig>) => void;
 
@@ -21,24 +21,25 @@ type ConfigRecipe = (draft: Draft<AppConfig>) => void;
  *   update(draft => { draft.popover.appearance.surfaceColor = CssColor('#fff'); });
  */
 export function useAppConfigCommands() {
+  const {appConfigCommands} = useFoundationContext();
   const queryClient = useQueryClient();
 
   const {mutate, isPending} = useMutation({
-    mutationFn: setConfig,
+    mutationFn: appConfigCommands.set,
     scope: {id: 'app-config'},
     onMutate: async next => {
       // Cancel any in-flight queries so they don't overwrite our optimistic data.
       // With staleTime: Infinity no background refetch is normally in progress,
       // but this guards against manual invalidation or future staleTime changes.
-      await queryClient.cancelQueries({queryKey: appConfigQuery.queryKey});
-      const previous = queryClient.getQueryData(appConfigQuery.queryKey);
-      queryClient.setQueryData(appConfigQuery.queryKey, next);
+      await queryClient.cancelQueries({queryKey: appConfigQueryKey});
+      const previous = queryClient.getQueryData(appConfigQueryKey);
+      queryClient.setQueryData(appConfigQueryKey, next);
       return {previous};
     },
     onError: (err, _next, context) => {
       reportError('Failed to persist AppConfig', err);
       if (context?.previous !== undefined) {
-        queryClient.setQueryData(appConfigQuery.queryKey, context.previous);
+        queryClient.setQueryData(appConfigQueryKey, context.previous);
       }
     },
   });
@@ -48,7 +49,7 @@ export function useAppConfigCommands() {
     (recipe: ConfigRecipe) => {
       // Root route's loader guarantees AppConfig is cached before any route renders,
       // so the cache is always populated at this point.
-      const current = queryClient.getQueryData(appConfigQuery.queryKey);
+      const current = queryClient.getQueryData(appConfigQueryKey);
       if (!current) {
         throw new Error('update() called before AppConfig was loaded — this should be unreachable');
       }

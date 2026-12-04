@@ -5,21 +5,20 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 
 import {create} from 'mutative';
 
-import {setConfig} from '#commands/appConfig';
 import {appConfigFixture} from '#commands/appConfig.fixture';
+import type {AppConfigCommands} from '#commands/createAppConfigCommands';
 import {Milliseconds} from '#config';
-import {appConfigQuery} from '#hooks/useAppConfig';
+import {appConfigQueryKey} from '#hooks/useAppConfig';
 import {useAppConfigCommands} from '#hooks/useAppConfigCommands';
+import {FoundationContextProvider} from '#hooks/useFoundationContext';
+import {fakeFoundationContext} from '#hooks/useFoundationContext.fixture';
 import {reportError} from '#reportError';
 
-vi.mock('#commands/appConfig', async importOriginal => ({
-  ...(await importOriginal<typeof import('#commands/appConfig')>()),
-  setConfig: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('#reportError', () => ({reportError: vi.fn()}));
 
 const mockReportError = vi.mocked(reportError);
-const mockSetConfig = vi.mocked(setConfig);
+// The hook receives this in place of the command that calls Tauri.
+const mockSetConfig = vi.fn<AppConfigCommands['set']>().mockResolvedValue(undefined);
 
 beforeEach(() => {
   mockSetConfig.mockClear();
@@ -30,13 +29,23 @@ function createQueryClient() {
   const client = new QueryClient({
     defaultOptions: {queries: {retry: false}, mutations: {retry: false}},
   });
-  client.setQueryData(appConfigQuery.queryKey, appConfigFixture);
+  client.setQueryData(appConfigQueryKey, appConfigFixture);
   return client;
 }
 
 function renderCommands(client: QueryClient) {
   return renderHook(useAppConfigCommands, {
-    wrapper: ({children}) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    wrapper: ({children}) => (
+      <QueryClientProvider client={client}>
+        <FoundationContextProvider
+          context={fakeFoundationContext({
+            appConfigCommands: {get: () => Promise.resolve(appConfigFixture), set: mockSetConfig},
+          })}
+        >
+          {children}
+        </FoundationContextProvider>
+      </QueryClientProvider>
+    ),
   });
 }
 
@@ -54,7 +63,7 @@ describe('useAppConfigCommands', () => {
       }),
     );
 
-    expect(client.getQueryData(appConfigQuery.queryKey)).toEqual(next);
+    expect(client.getQueryData(appConfigQueryKey)).toEqual(next);
   });
 
   it('persists the updated config', async () => {
@@ -102,7 +111,7 @@ describe('useAppConfigCommands', () => {
     await vi.waitFor(() => {
       expect(mockSetConfig.mock.calls.map(([config]) => config)).toEqual([next]);
     });
-    expect(client.getQueryData(appConfigQuery.queryKey)).toEqual(next);
+    expect(client.getQueryData(appConfigQueryKey)).toEqual(next);
     const rejectPersistence = setConfigCall.reject;
     if (!rejectPersistence) {
       throw new Error('Persistence did not start');
@@ -110,7 +119,7 @@ describe('useAppConfigCommands', () => {
     await act(() => rejectPersistence(mutationError));
 
     await vi.waitFor(() => {
-      expect(client.getQueryData(appConfigQuery.queryKey)).toEqual(appConfigFixture);
+      expect(client.getQueryData(appConfigQueryKey)).toEqual(appConfigFixture);
       expect(result.current.isPending).toBe(false);
     });
     expect(mockReportError.mock.calls).toEqual([['Failed to persist AppConfig', mutationError]]);
