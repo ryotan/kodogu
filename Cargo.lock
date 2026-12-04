@@ -57,6 +57,7 @@ dependencies = [
  "ctr",
  "ctutils",
  "polyval",
+ "zeroize",
 ]
 
 [[package]]
@@ -694,6 +695,7 @@ dependencies = [
  "chacha20",
  "cipher",
  "poly1305",
+ "zeroize",
 ]
 
 [[package]]
@@ -967,6 +969,7 @@ dependencies = [
  "pbkdf2",
  "pkcs8",
  "poly1305",
+ "polyval",
  "proptest",
  "rand",
  "rsa",

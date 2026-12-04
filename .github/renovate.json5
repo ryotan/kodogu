@@ -83,6 +83,7 @@
         'pbkdf2',
         'pkcs8',
         'poly1305',
+        'polyval',
         'rsa',
         'scrypt',
         'sha2',

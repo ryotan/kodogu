@@ -32,13 +32,13 @@ store = { path = './kernel/store' }
 # External crates
 aes = { version = "=0.9.4", features = ["zeroize"] }
 aes-gcm = { version = "=0.11.1", features = ["zeroize"] }
-aes-gcm-siv = "=0.12.1"
+aes-gcm-siv = { version = "=0.12.1", features = ["zeroize"] }
 argon2 = { version = "=0.6.0", features = ["zeroize"] }
 bcrypt-pbkdf = { version = "=0.11.0", features = ["zeroize"] }
 bs58 = "=0.5.1"
 cbc = { version = "=0.2.1", features = ["zeroize"] }
 chacha20 = { version = "=0.10.2", features = ["zeroize"] }
-chacha20poly1305 = "=0.11.0"
+chacha20poly1305 = { version = "=0.11.0", features = ["zeroize"] }
 cmac = { version = "=0.8.0", features = ["zeroize"] }
 ctr = { version = "=0.10.1", features = ["zeroize"] }
 data-encoding = "=2.11.1"
@@ -46,7 +46,7 @@ data-encoding-macro = "=0.1.21"
 ed25519-dalek = "=3.0.0"
 hex-literal = "=1.1.0"
 hkdf = "=0.13.0"
-hmac = "=0.13.0"
+hmac = { version = "=0.13.0", features = ["zeroize"] }
 one-step-kdf = "=0.1.0-rc.1"
 p256 = "=0.14.0"
 p384 = "=0.14.0"
@@ -54,6 +54,7 @@ pbkdf2 = "=0.13.0"
 percent-encoding = "=2.3.2"
 pkcs8 = "=0.11.0"
 poly1305 = { version = "=0.9.1", features = ["zeroize"] }
+polyval = { version = "=0.7.3", features = ["zeroize"] }
 proptest = "=1.12.0"
 quoted_printable = "=0.5.2"
 rand = "=0.10.4"
@@ -63,7 +64,7 @@ rsa = "=0.10.0"
 scrypt = "=0.12.0"
 serde = "=1.0.229"
 serde_json = "=1.0.154"
-sha2 = "=0.11.1"
+sha2 = { version = "=0.11.1", features = ["zeroize"] }
 subtle = "=2.6.1"
 suzunari-error = "=0.4.0"
 tauri = "=2.12.7"
