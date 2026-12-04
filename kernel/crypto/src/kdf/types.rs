@@ -249,6 +249,10 @@ impl Argon2Params {
 #[suzunari_error]
 #[suzu(visibility(pub(crate)))]
 pub enum ScryptParamsError {
+    /// N = 2^log_n is not larger than 1 (RFC 7914).
+    #[suzu(display("invalid scrypt parameters: N = 2^{log_n} must be larger than 1"))]
+    CostTooSmall { log_n: u8 },
+
     /// r × p is not below 2^30 (RFC 7914).
     #[suzu(display("invalid scrypt parameters: r × p = {r} × {p} must be below 2^30"))]
     BlockProductTooLarge { r: u32, p: u32 },
@@ -258,7 +262,7 @@ pub enum ScryptParamsError {
     Rejected { log_n: u8, r: u32, p: u32, source: scrypt::errors::InvalidParams },
 }
 
-/// Scrypt parameters with r × p below 2^30 (RFC 7914), otherwise validated by the `scrypt` crate.
+/// Scrypt parameters with N larger than 1 and r × p below 2^30 (RFC 7914), otherwise validated by the `scrypt` crate.
 ///
 /// N is not required to be below 2^(128 × `r` / 8). RFC 7914 states this limit, but its erratum 5971 (status Reported)
 /// proposes to remove it, and scrypt 0.12 does not check it.
@@ -289,10 +293,13 @@ impl ScryptParams {
     /// need more memory than is available panics or aborts the process, because the `scrypt` crate reports no error for it.
     ///
     /// # Errors
+    /// - [`ScryptParamsError::CostTooSmall`] if N = 2^`log_n` is not larger than 1 (RFC 7914)
     /// - [`ScryptParamsError::BlockProductTooLarge`] if `r` × `p` is not below 2^30 (RFC 7914)
     /// - [`ScryptParamsError::Rejected`] if the `scrypt` crate rejects the parameters, e.g. zero `r` or `p`, or
     ///   memory for N = 2^`log_n` not fitting in `usize`
     pub fn try_new(log_n: u8, r: u32, p: u32) -> Result<Self, ScryptParamsError> {
+        // The `scrypt` crate accepts log_n = 0, an N of 1 that RFC 7914 does not allow.
+        ensure!(log_n > 0, CostTooSmallSnafu { log_n });
         // scrypt 0.12 checks r × p < 2^30 with a u32 multiplication, which panics in debug builds when the product is
         // 2^32 or more, and in release builds can wrap around below 2^30 and pass.
         ensure!(u64::from(r) * u64::from(p) < 1 << 30, BlockProductTooLargeSnafu { r, p });
@@ -604,13 +611,13 @@ mod tests {
             1, 0, 4294967295, Some("the scrypt crate rejects log_n = 1, r = 0, p = 4294967295"),
         ),
         test_scrypt_params_log_n_0_r_1_p_1: (
-            0, 1, 1, None,
+            0, 1, 1, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_0_r_0_p_1: (
-            0, 0, 1, Some("the scrypt crate rejects log_n = 0, r = 0, p = 1"),
+            0, 0, 1, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_0_r_32768_p_32768: (
-            0, 32768, 32768, Some("invalid scrypt parameters: r × p = 32768 × 32768 must be below 2^30"),
+            0, 32768, 32768, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_64_r_32768_p_32768: (
             64, 32768, 32768, Some("invalid scrypt parameters: r × p = 32768 × 32768 must be below 2^30"),
@@ -637,10 +644,10 @@ mod tests {
             16, 0, 65536, Some("the scrypt crate rejects log_n = 16, r = 0, p = 65536"),
         ),
         test_scrypt_params_log_n_0_r_65536_p_1073741823: (
-            0, 65536, 1073741823, Some("invalid scrypt parameters: r × p = 65536 × 1073741823 must be below 2^30"),
+            0, 65536, 1073741823, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_0_r_0_p_81920: (
-            0, 0, 81920, Some("the scrypt crate rejects log_n = 0, r = 0, p = 81920"),
+            0, 0, 81920, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_16_r_65536_p_32768: (
             16, 65536, 32768, Some("invalid scrypt parameters: r × p = 65536 × 32768 must be below 2^30"),
@@ -673,7 +680,7 @@ mod tests {
             56, 0, 65537, Some("the scrypt crate rejects log_n = 56, r = 0, p = 65537"),
         ),
         test_scrypt_params_log_n_0_r_32768_p_65536: (
-            0, 32768, 65536, Some("invalid scrypt parameters: r × p = 32768 × 65536 must be below 2^30"),
+            0, 32768, 65536, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         #[cfg(target_pointer_width = "64")]
         test_scrypt_params_log_n_56_r_1_p_32768: (
@@ -707,22 +714,22 @@ mod tests {
             57, 0, 32768, Some("the scrypt crate rejects log_n = 57, r = 0, p = 32768"),
         ),
         test_scrypt_params_log_n_0_r_0_p_4294967295: (
-            0, 0, 4294967295, Some("the scrypt crate rejects log_n = 0, r = 0, p = 4294967295"),
+            0, 0, 4294967295, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_0_r_0_p_65537: (
-            0, 0, 65537, Some("the scrypt crate rejects log_n = 0, r = 0, p = 65537"),
+            0, 0, 65537, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_56_r_65536_p_81920: (
             56, 65536, 81920, Some("invalid scrypt parameters: r × p = 65536 × 81920 must be below 2^30"),
         ),
         test_scrypt_params_log_n_0_r_65536_p_1: (
-            0, 65536, 1, None,
+            0, 65536, 1, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
         test_scrypt_params_log_n_56_r_32768_p_1: (
             56, 32768, 1, Some("the scrypt crate rejects log_n = 56, r = 32768, p = 1"),
         ),
         test_scrypt_params_log_n_0_r_0_p_0: (
-            0, 0, 0, Some("the scrypt crate rejects log_n = 0, r = 0, p = 0"),
+            0, 0, 0, Some("invalid scrypt parameters: N = 2^0 must be larger than 1"),
         ),
     }
 
