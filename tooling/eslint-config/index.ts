@@ -26,6 +26,33 @@ const named = <T extends {name?: string}>(configs: readonly T[], name: string): 
   return config;
 };
 const ts = <T extends object>(config: T) => ({...config, files: tsFiles});
+// Files that may build a package's context themselves and render in it.
+const testsAndStories = [
+  '**/*.test.ts',
+  '**/*.test.tsx',
+  '**/*.spec.ts',
+  '**/*.spec.tsx',
+  '**/*.story.tsx',
+  '**/*.fixture.ts',
+  '**/*.fixture.tsx',
+  '**/storybook/**',
+  '.storybook/**',
+];
+const reactContext = {
+  name: 'react',
+  // The default import as well: `React.useContext` reads a context as the named import does.
+  importNames: ['useContext', 'use', 'default'],
+  message: "Read the package's context with the hook that `definePackageContext` returns.",
+};
+const queryClientProvider = {
+  name: '@tanstack/react-query',
+  importNames: ['QueryClientProvider'],
+  message: "The router renders the window's one `QueryClientProvider` around every package's screens.",
+};
+
+// The imports that a file may not have where it renders Providers of its own: in tests, in stories, and in the router
+// of `@kodogu/desktop-routing`, which renders the query client's.
+export const importsOfProviderFiles = {'no-restricted-imports': ['error', {paths: [reactContext]}]} as const;
 
 // The configuration that every TypeScript package of the repository uses. `dirname` is the directory of the
 // package's own `eslint.config.mjs`.
@@ -228,6 +255,13 @@ export function createConfig(dirname: string) {
     ),
     name('#disable/react/recommended')(
       ts({rules: {'react/prop-types': 'off', 'react/jsx-no-undef': 'off', 'react/jsx-key': 'off'}}),
+    ),
+    name('#kodogu/dependency-injection')(ts({rules: importsOfProviderFiles})),
+    name('#kodogu/dependency-injection/query-client-provider')(
+      ts({
+        ignores: testsAndStories,
+        rules: {'no-restricted-imports': ['error', {paths: [reactContext, queryClientProvider]}]},
+      }),
     ),
   ]);
 }
