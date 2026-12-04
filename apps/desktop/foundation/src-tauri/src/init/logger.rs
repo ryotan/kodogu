@@ -23,6 +23,10 @@ pub enum LoggerSetupError {
     LogDirectoryNotFound { source: tauri::Error },
 
     #[cfg_attr(not(all(desktop, not(debug_assertions))), allow(dead_code))]
+    #[suzu(display("Failed to create the log directory {path:?}"))]
+    LogDirectoryCreation { source: std::io::Error, path: std::path::PathBuf },
+
+    #[cfg_attr(not(all(desktop, not(debug_assertions))), allow(dead_code))]
     #[suzu(display("Failed to create the log file"))]
     LogFileCreation { source: std::io::Error },
 }
@@ -43,10 +47,11 @@ pub fn setup<R: Runtime>(
     let writer = {
         use std::{fs::File, sync::Mutex};
         use tauri::Manager;
-        let log_file = File::create(
-            app.path().app_log_dir().context(LogDirectoryNotFoundError)?.join("kodogu.log"),
-        )
-        .context(LogFileCreationError)?;
+        // The directory does not exist on the first start of the application on a machine.
+        let log_dir = app.path().app_log_dir().context(LogDirectoryNotFoundError)?;
+        std::fs::create_dir_all(&log_dir)
+            .context(LogDirectoryCreationError { path: log_dir.clone() })?;
+        let log_file = File::create(log_dir.join("kodogu.log")).context(LogFileCreationError)?;
         Mutex::new(log_file)
     };
 
