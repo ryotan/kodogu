@@ -6,8 +6,11 @@ dir = "apps/desktop/app-root"
 run = "bun x --no-install vite"
 
 ["app:build"]
-description = "Build the frontend"
+description = "Build the frontend; for a debug build of the Tauri app, as a build for development"
 dir = "apps/desktop/app-root"
+# Tauri sets TAURI_ENV_DEBUG for `tauri build --debug`, whose Rust side is a build for development as well. A template
+# of mise and not the shell's syntax, which differs on Windows, where a task runs in `cmd /c`.
+env = { NODE_ENV = "{% if get_env(name='TAURI_ENV_DEBUG', default='') == 'true' %}development{% else %}production{% endif %}" }
 run = "bun x --no-install vite build"
 
 ["app:preview"]
