@@ -181,7 +181,6 @@ impl Pbkdf2Params {
 #[suzunari_error]
 #[suzu(visibility(pub(crate)), display("invalid Argon2 parameters"))]
 pub struct Argon2ParamsError {
-    #[suzu(from)]
     source: argon2::Error,
 }
 
@@ -258,9 +257,9 @@ pub struct ScryptParamsError {
 pub struct ScryptParams(scrypt::Params);
 
 impl ScryptParams {
-    /// The `scrypt` crate's recommended parameters ([`scrypt::Params::recommended`]).
+    /// The `scrypt` crate's recommended parameters ([`scrypt::Params::RECOMMENDED`]).
     pub fn recommended() -> Self {
-        Self(scrypt::Params::recommended())
+        Self(scrypt::Params::RECOMMENDED)
     }
 
     /// Creates parameters.
@@ -278,14 +277,10 @@ impl ScryptParams {
     /// Creates parameters with validation. For runtime input.
     ///
     /// # Errors
-    /// - [`ScryptParamsError`] if the `scrypt` crate rejects the parameters, e.g. `log_n` not below
-    ///   16 × `r` or `r` × `p` not below 2^30 (RFC 7914)
+    /// - [`ScryptParamsError`] if the `scrypt` crate rejects the parameters, e.g. zero `r` or `p`, N = 2^`log_n`
+    ///   not fitting in `usize`, or `r` × `p` not below 2^30 (RFC 7914)
     pub fn try_new(log_n: u8, r: u32, p: u32) -> Result<Self, ScryptParamsError> {
-        // scrypt 0.11 requires an output length, but only its password-hash API uses it; `scrypt::scrypt` takes the
-        // length from the output buffer.
-        scrypt::Params::new(log_n, r, p, scrypt::Params::RECOMMENDED_LEN)
-            .map(Self)
-            .context(ScryptParamsSnafu)
+        scrypt::Params::new(log_n, r, p).map(Self).context(ScryptParamsSnafu)
     }
 
     /// Returns log_n, the base-2 logarithm of the CPU/memory cost N.
@@ -539,8 +534,8 @@ mod tests {
 
     #[test]
     fn test_scrypt_params_try_new_rejects() {
-        // Zero r and p; log_n not below 16 × r; r × p not below 2^30
-        for (log_n, r, p) in [(4, 0, 1), (4, 1, 0), (16, 1, 1), (4, 1 << 15, 1 << 15)] {
+        // Zero r and p; N = 2^log_n not fitting in usize; r × p not below 2^30
+        for (log_n, r, p) in [(4, 0, 1), (4, 1, 0), (64, 1, 1), (4, 1 << 15, 1 << 15)] {
             assert!(ScryptParams::try_new(log_n, r, p).is_err(), "{log_n}, {r}, {p}");
         }
     }
@@ -584,7 +579,7 @@ mod tests {
     #[test]
     fn test_scrypt_params_error_display() {
         assert_eq!(
-            ScryptParams::try_new(16, 1, 1).unwrap_err().to_string(),
+            ScryptParams::try_new(4, 0, 1).unwrap_err().to_string(),
             "invalid scrypt parameters"
         );
     }
@@ -622,7 +617,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "invalid scrypt parameters")]
     fn test_scrypt_params_new_invalid_panics() {
-        ScryptParams::new(16, 1, 1);
+        ScryptParams::new(4, 0, 1);
     }
 
     #[test]

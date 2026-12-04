@@ -59,8 +59,7 @@ impl MacGenerator for Poly1305Mac {
     type Error = MacError;
 
     fn generate(&self, message: &[u8], key: &Self::Key) -> Result<MacTag, Self::Error> {
-        // Cannot panic: Poly1305Key is always 32 bytes
-        let mac = Poly1305Impl::new(key.as_bytes().into());
+        let mac = Poly1305Impl::new((&key.0).into());
         // Raw Poly1305, without the zero padding used in AEAD
         let result = mac.compute_unpadded(message);
         Ok(MacTag::from(result.as_slice().to_vec()))

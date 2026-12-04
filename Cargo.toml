@@ -40,7 +40,6 @@ cbc = { version = "=0.2.1", features = ["zeroize"] }
 chacha20 = { version = "=0.10.2", features = ["zeroize"] }
 chacha20poly1305 = "=0.11.0"
 cmac = { version = "=0.8.0", features = ["zeroize"] }
-concat-kdf = "=0.1.0"
 ctr = { version = "=0.10.1", features = ["zeroize"] }
 data-encoding = "=2.11.1"
 data-encoding-macro = "=0.1.21"
@@ -48,6 +47,7 @@ ed25519-dalek = "=3.0.0"
 hex-literal = "=1.1.0"
 hkdf = "=0.13.0"
 hmac = "=0.13.0"
+one-step-kdf = "=0.1.0-rc.1"
 p256 = "=0.14.0"
 p384 = "=0.14.0"
 pbkdf2 = "=0.13.0"
