@@ -954,6 +954,7 @@ dependencies = [
  "aes-gcm-siv",
  "argon2",
  "bcrypt-pbkdf",
+ "blowfish",
  "cbc",
  "chacha20",
  "chacha20poly1305",

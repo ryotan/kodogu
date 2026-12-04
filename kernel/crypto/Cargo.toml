@@ -24,6 +24,9 @@ aes-gcm = { workspace = true }
 aes-gcm-siv = { workspace = true }
 argon2 = { workspace = true }
 bcrypt-pbkdf = { workspace = true }
+# Not used directly: listed so that the zeroize feature of the workspace dependency clears bcrypt-pbkdf's Blowfish
+# state.
+blowfish = { workspace = true }
 cbc = { workspace = true, features = ['alloc'] }
 chacha20 = { workspace = true }
 chacha20poly1305 = { workspace = true }
