@@ -2763,6 +2763,10 @@ name = "kodogu"
 version = "0.1.0"
 dependencies = [
  "kodogu-desktop-foundation",
+ "kodogu-desktop-injection",
+ "kodogu-desktop-tauri-test",
+ "kodogu-resident",
+ "kodogu-resident-foundation",
  "serde_json",
  "suzunari-error",
  "tauri",
@@ -2772,6 +2776,7 @@ dependencies = [
  "tauri-plugin-http",
  "tauri-plugin-opener",
  "tauri-plugin-window-state",
+ "tempfile",
  "time",
  "tracing",
 ]
@@ -2780,6 +2785,8 @@ dependencies = [
 name = "kodogu-desktop-foundation"
 version = "0.1.0"
 dependencies = [
+ "kodogu-desktop-injection",
+ "kodogu-desktop-tauri-test",
  "kodogu-resident-foundation",
  "redb",
  "serde",
@@ -2788,9 +2795,7 @@ dependencies = [
  "tauri",
  "tauri-plugin-deep-link",
  "tauri-plugin-single-instance",
- "tempfile",
  "time",
- "tokio",
  "tracing",
  "tracing-subscriber",
 ]
