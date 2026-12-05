@@ -4,12 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
-    "./main.css": "./src/main.css",
-    "./screens": "./src/screens.ts",
+    "./buildFoundation": "./src/buildFoundation.ts",
     "./createQueryClient": "./src/createQueryClient.ts",
-    "./components/AppErrorPage": "./src/components/AppErrorPage.tsx",
-    "./components/PopoverRouteErrorPage": "./src/components/PopoverRouteErrorPage.tsx",
-    "./loaders/loadAppConfig": "./src/loaders/loadAppConfig.ts",
+    "./main.css": "./src/main.css",
     "./storybook/preview": "./src/storybook/preview.tsx"
   },
   "imports": {
@@ -20,6 +17,7 @@
     ]
   },
   "dependencies": {
+    "@kodogu/desktop-injection": "workspace:*",
     "@kodogu/desktop-routing": "workspace:*",
     "@radix-ui/react-icons": "catalog:default",
     "@radix-ui/themes": "catalog:default",

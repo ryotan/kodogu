@@ -3,7 +3,17 @@ use tauri::{AppHandle, Runtime};
 use time::UtcOffset;
 use time::macros::format_description;
 use tracing::Level;
+use tracing_subscriber::EnvFilter;
 use tracing_subscriber::fmt::time::OffsetTime;
+
+/// The targets that the application's log receives: the application's crate and the mechanism of dependency
+/// injection, whose warnings of a duplicate are the only report of one in a release build. A target matches by its
+/// prefix.
+const TARGETS: &str = "kodogu_lib,kodogu_desktop_injection";
+
+fn filter() -> EnvFilter {
+    EnvFilter::new(TARGETS)
+}
 
 #[suzunari_error]
 #[suzu(context(suffix(Error)))]
@@ -11,6 +21,10 @@ pub enum LoggerSetupError {
     #[cfg_attr(not(all(desktop, not(debug_assertions))), allow(dead_code))]
     #[suzu(display("Log directory was not found"))]
     LogDirectoryNotFound { source: tauri::Error },
+
+    #[cfg_attr(not(all(desktop, not(debug_assertions))), allow(dead_code))]
+    #[suzu(display("Failed to create the log directory {path:?}"))]
+    LogDirectoryCreation { source: std::io::Error, path: std::path::PathBuf },
 
     #[cfg_attr(not(all(desktop, not(debug_assertions))), allow(dead_code))]
     #[suzu(display("Failed to create the log file"))]
@@ -33,10 +47,11 @@ pub fn setup<R: Runtime>(
     let writer = {
         use std::{fs::File, sync::Mutex};
         use tauri::Manager;
-        let log_file = File::create(
-            app.path().app_log_dir().context(LogDirectoryNotFoundError)?.join("kodogu.log"),
-        )
-        .context(LogFileCreationError)?;
+        // The directory does not exist on the first start of the application on a machine.
+        let log_dir = app.path().app_log_dir().context(LogDirectoryNotFoundError)?;
+        std::fs::create_dir_all(&log_dir)
+            .context(LogDirectoryCreationError { path: log_dir.clone() })?;
+        let log_file = File::create(log_dir.join("kodogu.log")).context(LogFileCreationError)?;
         Mutex::new(log_file)
     };
 
@@ -47,7 +62,7 @@ pub fn setup<R: Runtime>(
         .with_max_level(Level::TRACE)
         .with_file(true)
         .with_line_number(true)
-        .with_env_filter("kodogu_lib")
+        .with_env_filter(filter())
         .with_target(false)
         .with_timer(OffsetTime::new(zone_offset, fmt))
         .with_writer(writer)
@@ -55,4 +70,70 @@ pub fn setup<R: Runtime>(
         .init();
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Write;
+    use std::sync::{Arc, Mutex};
+
+    use kodogu_desktop_injection::OnDuplicate;
+    use kodogu_desktop_tauri_test::pending_app;
+    use redb::{Database, backends::InMemoryBackend};
+
+    use super::filter;
+
+    #[derive(Clone, Default)]
+    struct Captured(Arc<Mutex<Vec<u8>>>);
+
+    impl Write for Captured {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().expect("buffer").extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// The duplicates of a release build reach the application's log through its filter: an instance provided twice
+    /// and a command name in two packages, with the start going on.
+    #[test]
+    fn the_log_receives_the_warnings_of_a_duplicate_in_a_release_build() {
+        let captured = Captured::default();
+        let writer = captured.clone();
+        let subscriber = tracing_subscriber::fmt()
+            .with_env_filter(filter())
+            .with_writer(move || writer.clone())
+            .with_ansi(false)
+            .finish();
+
+        tracing::subscriber::with_default(subscriber, || {
+            let package = || {
+                let database = Database::builder()
+                    .create_with_backend(InMemoryBackend::new())
+                    .expect("in-memory database");
+                crate::build(crate::Dependencies {
+                    config_store: Arc::new(
+                        kodogu_resident_foundation::config::AppConfigStore::new(database)
+                            .expect("store"),
+                    ),
+                    keep_popover_open: false,
+                })
+                .package
+            };
+
+            pending_app(OnDuplicate::KeepFirstAndWarn)
+                .add_package(package())
+                .add_package(package())
+                .build()
+                .expect("the start goes on");
+        });
+
+        let log = String::from_utf8(captured.0.lock().expect("buffer").clone()).expect("utf-8");
+        assert!(log.contains("WARN"), "{log}");
+        assert!(log.contains("ConfigStore` was provided twice"), "{log}");
+        assert!(log.contains("Popover>` was provided twice"), "{log}");
+        assert!(log.contains("The command `get_config` is in two packages"), "{log}");
+    }
 }

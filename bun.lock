@@ -21,6 +21,7 @@
         "@radix-ui/themes": "catalog:default",
         "@tanstack/react-query": "catalog:default",
         "@tanstack/react-router": "catalog:default",
+        "@tauri-apps/api": "catalog:default",
         "react": "catalog:default",
         "react-dom": "catalog:default",
         "react-error-boundary": "catalog:default",
@@ -47,6 +48,7 @@
       "name": "@kodogu/desktop-foundation",
       "version": "0.1.0",
       "dependencies": {
+        "@kodogu/desktop-injection": "workspace:*",
         "@kodogu/desktop-routing": "workspace:*",
         "@radix-ui/react-icons": "catalog:default",
         "@radix-ui/themes": "catalog:default",
@@ -78,6 +80,28 @@
         "vitest-browser-react": "catalog:default",
       },
     },
+    "apps/desktop/injection": {
+      "name": "@kodogu/desktop-injection",
+      "version": "0.1.0",
+      "dependencies": {
+        "@kodogu/desktop-routing": "workspace:*",
+        "react": "catalog:default",
+      },
+      "devDependencies": {
+        "@kodogu/eslint-config": "workspace:*",
+        "@kodogu/tsconfig": "workspace:*",
+        "@kodogu/vitest-config": "workspace:*",
+        "@types/react": "catalog:default",
+        "@vitest/browser-playwright": "catalog:default",
+        "@vitest/coverage-v8": "catalog:default",
+        "eslint": "catalog:default",
+        "react-dom": "catalog:default",
+        "typescript": "catalog:default",
+        "vite": "catalog:default",
+        "vitest": "catalog:default",
+        "vitest-browser-react": "catalog:default",
+      },
+    },
     "apps/desktop/routing": {
       "name": "@kodogu/desktop-routing",
       "version": "0.1.0",
@@ -86,20 +110,29 @@
         "@tanstack/react-query": "catalog:default",
         "@tanstack/react-router": "catalog:default",
         "@tanstack/router-core": "catalog:default",
+        "react": "catalog:default",
       },
       "devDependencies": {
         "@kodogu/eslint-config": "workspace:*",
         "@kodogu/tsconfig": "workspace:*",
         "@kodogu/vitest-config": "workspace:*",
+        "@types/react": "catalog:default",
+        "@vitest/browser-playwright": "catalog:default",
         "@vitest/coverage-v8": "catalog:default",
         "eslint": "catalog:default",
+        "react-dom": "catalog:default",
         "typescript": "catalog:default",
         "vite": "catalog:default",
         "vitest": "catalog:default",
+        "vitest-browser-react": "catalog:default",
       },
     },
     "tooling/ci": {
       "name": "@kodogu/ci",
+      "version": "0.1.0",
+    },
+    "tooling/clippy-fixtures": {
+      "name": "@kodogu/clippy-fixtures",
       "version": "0.1.0",
     },
     "tooling/dependency-check": {
@@ -148,6 +181,32 @@
         "playwright": "catalog:default",
         "vite": "catalog:default",
         "vitest": "catalog:default",
+      },
+    },
+    "tools/example/desktop": {
+      "name": "@kodogu/example-desktop",
+      "version": "0.1.0",
+      "dependencies": {
+        "@kodogu/desktop-injection": "workspace:*",
+        "@kodogu/desktop-routing": "workspace:*",
+        "@tanstack/react-query": "catalog:default",
+        "@tanstack/react-router": "catalog:default",
+        "@tauri-apps/api": "catalog:default",
+        "react": "catalog:default",
+      },
+      "devDependencies": {
+        "@kodogu/eslint-config": "workspace:*",
+        "@kodogu/tsconfig": "workspace:*",
+        "@kodogu/vitest-config": "workspace:*",
+        "@types/react": "catalog:default",
+        "@vitest/browser-playwright": "catalog:default",
+        "@vitest/coverage-v8": "catalog:default",
+        "eslint": "catalog:default",
+        "react-dom": "catalog:default",
+        "typescript": "catalog:default",
+        "vite": "catalog:default",
+        "vitest": "catalog:default",
+        "vitest-browser-react": "catalog:default",
       },
     },
   },
@@ -408,15 +467,21 @@
 
     "@kodogu/ci": ["@kodogu/ci@workspace:tooling/ci"],
 
+    "@kodogu/clippy-fixtures": ["@kodogu/clippy-fixtures@workspace:tooling/clippy-fixtures"],
+
     "@kodogu/dependency-check": ["@kodogu/dependency-check@workspace:tooling/dependency-check"],
 
     "@kodogu/desktop-app": ["@kodogu/desktop-app@workspace:apps/desktop/app-root"],
 
     "@kodogu/desktop-foundation": ["@kodogu/desktop-foundation@workspace:apps/desktop/foundation"],
 
+    "@kodogu/desktop-injection": ["@kodogu/desktop-injection@workspace:apps/desktop/injection"],
+
     "@kodogu/desktop-routing": ["@kodogu/desktop-routing@workspace:apps/desktop/routing"],
 
     "@kodogu/eslint-config": ["@kodogu/eslint-config@workspace:tooling/eslint-config"],
+
+    "@kodogu/example-desktop": ["@kodogu/example-desktop@workspace:tools/example/desktop"],
 
     "@kodogu/storybook-config": ["@kodogu/storybook-config@workspace:tooling/storybook-config"],
 

@@ -11,8 +11,8 @@ authors = { workspace = true }
 workspace = true
 
 [dependencies]
+kodogu-desktop-injection = { workspace = true }
 kodogu-resident-foundation = { workspace = true }
-redb = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 suzunari-error = { workspace = true }
 tauri = { workspace = true, features = ["image-png", "tracing", "tray-icon", "macos-private-api"] }
@@ -22,10 +22,10 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["time", "env-filter"] }
 
 [dev-dependencies]
+kodogu-desktop-tauri-test = { workspace = true }
+redb = { workspace = true }
 tauri = { workspace = true, features = ["test"] }
 serde_json = { workspace = true }
-tempfile = { workspace = true }
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = { workspace = true, features = ["deep-link"] }

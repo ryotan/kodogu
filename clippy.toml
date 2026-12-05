@@ -3,3 +3,15 @@
 
 # Allow slightly more arguments for codec construction
 too-many-arguments-threshold = 6
+
+# A part receives what it needs as fields or parameters, and the application runs only after its commands are
+# checked. Only `kodogu-desktop-injection` calls these methods, at the statements where it is the mechanism; tests go
+# through `PendingApp` as well. `apps/desktop/clippy-fixtures` checks that each one is rejected.
+disallowed-methods = [
+    { path = "tauri::Manager::state", reason = "receive the instance as a field, a parameter or `State<'_, T>`; only kodogu-desktop-injection reads the managed state" },
+    { path = "tauri::Manager::try_state", reason = "receive the instance as a field, a parameter or `State<'_, T>`; only kodogu-desktop-injection reads the managed state" },
+    { path = "tauri::Manager::manage", reason = "provide the instance with `Package::provide`; only kodogu-desktop-injection puts an instance into the managed state" },
+    { path = "tauri::Builder::invoke_handler", reason = "list the commands in a `Package` and add it with `PendingApp::add_package`; only kodogu-desktop-injection gives Tauri the invoke handler" },
+    { path = "tauri::Builder::build", reason = "build the application with `PendingApp::new` and `PendingApp::build`; only kodogu-desktop-injection builds it" },
+    { path = "tauri::Builder::run", reason = "run the application that `PendingApp::build` returns; only kodogu-desktop-injection builds it" },
+]

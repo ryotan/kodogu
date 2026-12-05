@@ -1,0 +1,38 @@
+{
+  "name": "@kodogu/example-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./buildExample": "./src/buildExample.ts"
+  },
+  "imports": {
+    "#*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.tsx"
+    ]
+  },
+  "dependencies": {
+    "@kodogu/desktop-injection": "workspace:*",
+    "@kodogu/desktop-routing": "workspace:*",
+    "@tanstack/react-query": "catalog:default",
+    "@tanstack/react-router": "catalog:default",
+    "@tauri-apps/api": "catalog:default",
+    "react": "catalog:default"
+  },
+  "devDependencies": {
+    "@kodogu/eslint-config": "workspace:*",
+    "@kodogu/tsconfig": "workspace:*",
+    "@kodogu/vitest-config": "workspace:*",
+    "@types/react": "catalog:default",
+    "@vitest/browser-playwright": "catalog:default",
+    "@vitest/coverage-v8": "catalog:default",
+    "eslint": "catalog:default",
+    "react-dom": "catalog:default",
+    "typescript": "catalog:default",
+    "vite": "catalog:default",
+    "vitest": "catalog:default",
+    "vitest-browser-react": "catalog:default"
+  }
+}

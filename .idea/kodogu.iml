@@ -8,8 +8,20 @@
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/app-root/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/routing/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/desktop/foundation/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection/src-tauri/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection/src-tauri/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/injection-macros/src-tauri/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/tauri-test/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/desktop/clippy-fixtures/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/resident/foundation/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/apps/resident/startup/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/codec/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/types/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/domain/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/resident/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/desktop/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/desktop/src-tauri/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/crypto/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/store/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/codec/tests" isTestSource="true" />
