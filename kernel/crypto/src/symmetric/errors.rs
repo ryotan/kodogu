@@ -1,4 +1,4 @@
-use cbc::cipher::block_padding::UnpadError;
+use cbc::cipher::block_padding;
 use std::array::TryFromSliceError;
 use suzunari_error::suzunari_error;
 
@@ -51,7 +51,7 @@ pub enum SymmetricCipherError {
     Padding {
         cipher: SymmetricCiphers,
         #[suzu(from)]
-        source: UnpadError,
+        source: block_padding::Error,
     },
 
     /// Ciphertext is too short for decryption
