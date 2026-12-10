@@ -39,7 +39,7 @@ jobs:
         # Linux endpoints were verified in audit mode; keep its existing block policy.
         # macOS and Windows use audit mode, supported by the community tier, to record their endpoints.
         # disable-telemetry is only supported with the block policy.
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: ${{ runner.os == 'Linux' && 'block' || 'audit' }}
           disable-telemetry: ${{ runner.os == 'Linux' }}
