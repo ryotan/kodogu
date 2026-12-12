@@ -1,24 +1,30 @@
-use tauri::{AppHandle, Manager, PhysicalPosition, Runtime, WebviewWindow};
+use tauri::PhysicalPosition;
 
-use super::PopoverState;
+use super::Popover;
+use super::window::PopoverWindow;
 
 /// Minimum gap (logical px) between the popover bottom edge and the screen bottom edge.
 /// Only used on macOS where the menu bar is always at the top.
 pub(super) const BOTTOM_MARGIN: f64 = 8.0;
+/// The least height that the popover may be limited to, even when its top is near the bottom of the screen.
+const LEAST_MAX_HEIGHT: f64 = 200.0;
+
+/// The height that the popover may take below its top edge on a monitor: down to the monitor's bottom, less the margin,
+/// and never less than `LEAST_MAX_HEIGHT`. All values are in logical pixels.
+pub(super) fn max_height_below(window_top: f64, monitor_bottom: f64) -> f64 {
+    (monitor_bottom - window_top - BOTTOM_MARGIN).max(LEAST_MAX_HEIGHT)
+}
 
 /// Sets an initial `max_height` from the primary monitor.
 /// On macOS the menu bar sits at the top, so available height = monitor height - bottom margin.
-pub(super) fn init_max_height<R: Runtime>(app: &AppHandle<R>, window: &WebviewWindow<R>) {
+pub(super) fn init_max_height(popover: &Popover, window: &impl PopoverWindow) {
     match window.primary_monitor() {
         Ok(Some(monitor)) => {
-            let scale = monitor.scale_factor();
-            let mon_size = monitor.size().to_logical::<f64>(scale);
-            let max = mon_size.height - BOTTOM_MARGIN;
-            tracing::trace!(
-                "[init_max_height] scale={scale}, mon_h={}, max={max}",
-                monitor.size().height
-            );
-            app.state::<PopoverState>().set_max_height(max);
+            let (top, bottom) = monitor.vertical_bounds();
+            // Before the popover is placed, its top is taken as the monitor's.
+            let max = max_height_below(top, bottom);
+            tracing::trace!("[init_max_height] scale={}, max={max}", monitor.scale_factor);
+            popover.set_max_height(max);
         }
         Ok(None) => tracing::warn!(
             "[init_max_height] primary monitor not found, retaining fallback max_height"
@@ -30,21 +36,18 @@ pub(super) fn init_max_height<R: Runtime>(app: &AppHandle<R>, window: &WebviewWi
 }
 
 /// Updates `max_height` from the window's current outer position.
-pub(super) fn refresh_max_height_from_position<R: Runtime>(
-    app: &AppHandle<R>,
-    window: &WebviewWindow<R>,
-) {
+pub(super) fn refresh_max_height_from_position(popover: &Popover, window: &impl PopoverWindow) {
     match window.outer_position() {
-        Ok(pos) => refresh_max_height(app, window, &pos),
+        Ok(pos) => refresh_max_height(popover, window, &pos),
         Err(e) => tracing::error!("Failed to get outer position: {e}"),
     }
 }
 
 /// Updates `max_height` based on the given window position and monitor geometry.
 /// Assumes the tray is at the top (macOS); available height = monitor bottom - window top.
-pub(super) fn refresh_max_height<R: Runtime>(
-    app: &AppHandle<R>,
-    window: &WebviewWindow<R>,
+pub(super) fn refresh_max_height(
+    popover: &Popover,
+    window: &impl PopoverWindow,
     position: &PhysicalPosition<i32>,
 ) {
     // monitor_from_point expects logical coordinates, so convert physical → logical
@@ -55,7 +58,7 @@ pub(super) fn refresh_max_height<R: Runtime>(
     });
     let logical_pos = position.to_logical::<f64>(scale);
 
-    let monitor = match window.monitor_from_point(logical_pos.x, logical_pos.y) {
+    let monitor = match window.monitor_from_point(logical_pos) {
         Ok(m) => m,
         Err(e) => {
             tracing::warn!("[refresh_max_height] monitor_from_point failed: {e}");
@@ -71,20 +74,18 @@ pub(super) fn refresh_max_height<R: Runtime>(
         return;
     };
 
-    let mon_scale = m.scale_factor();
-    let mon_pos = m.position().to_logical::<f64>(mon_scale);
-    let mon_size = m.size().to_logical::<f64>(mon_scale);
-    let monitor_bottom = mon_pos.y + mon_size.height;
-    let window_top = position.to_logical::<f64>(mon_scale).y;
-    let max = (monitor_bottom - window_top - BOTTOM_MARGIN).max(200.0);
+    let (_, monitor_bottom) = m.vertical_bounds();
+    let window_top = position.to_logical::<f64>(m.scale_factor).y;
+    let max = max_height_below(window_top, monitor_bottom);
 
     tracing::trace!(
-        "[refresh_max_height] physical_y={}, scale={mon_scale}, window_top={window_top}, \
+        "[refresh_max_height] physical_y={}, scale={}, window_top={window_top}, \
          mon_bottom={monitor_bottom}, max={max}",
         position.y,
+        m.scale_factor,
     );
 
-    app.state::<PopoverState>().set_max_height(max);
+    popover.set_max_height(max);
 }
 
 /// Calculates window placement coordinates directly below the tray icon.
@@ -119,6 +120,24 @@ pub(super) fn calculate_position(
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+
+    #[test]
+    fn max_height_reaches_down_to_the_monitor_bottom_less_the_margin() {
+        // 900 - 28 - 8
+        assert_eq!(max_height_below(28.0, 900.0), 864.0);
+    }
+
+    #[test]
+    fn max_height_on_a_monitor_below_another_counts_from_its_own_bottom() {
+        // 1900 - 1000 - 8
+        assert_eq!(max_height_below(1000.0, 1900.0), 892.0);
+    }
+
+    #[test]
+    fn max_height_is_never_less_than_the_least() {
+        // 900 - 850 - 8 = 42, below the least
+        assert_eq!(max_height_below(850.0, 900.0), 200.0);
+    }
 
     #[test]
     fn centers_window_below_tray() {

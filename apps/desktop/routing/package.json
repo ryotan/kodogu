@@ -7,20 +7,31 @@
     "./router": "./src/router.ts",
     "./routes/__root": "./src/routes/__root.ts"
   },
+  "imports": {
+    "#route-tree": {
+      "kodogu-example-routes": "./gen/router/routes-with-example.ts",
+      "default": "./gen/router/routes.ts"
+    }
+  },
   "dependencies": {
     "@tanstack/history": "catalog:default",
     "@tanstack/react-query": "catalog:default",
     "@tanstack/react-router": "catalog:default",
-    "@tanstack/router-core": "catalog:default"
+    "@tanstack/router-core": "catalog:default",
+    "react": "catalog:default"
   },
   "devDependencies": {
     "@kodogu/eslint-config": "workspace:*",
     "@kodogu/tsconfig": "workspace:*",
     "@kodogu/vitest-config": "workspace:*",
+    "@types/react": "catalog:default",
+    "@vitest/browser-playwright": "catalog:default",
     "@vitest/coverage-v8": "catalog:default",
     "eslint": "catalog:default",
+    "react-dom": "catalog:default",
     "typescript": "catalog:default",
     "vite": "catalog:default",
-    "vitest": "catalog:default"
+    "vitest": "catalog:default",
+    "vitest-browser-react": "catalog:default"
   }
 }

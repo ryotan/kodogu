@@ -1,4 +1,4 @@
-import {QueryClient, QueryClientProvider, useSuspenseQuery} from '@tanstack/react-query';
+import {QueryClient, useSuspenseQuery} from '@tanstack/react-query';
 import {createMemoryHistory, createRootRoute, createRouter, RouterProvider} from '@tanstack/react-router';
 
 import type {Meta, StoryObj} from '@storybook/react-vite';
@@ -27,12 +27,7 @@ export const RerunsFailedLoader: Story = {
       history: createMemoryHistory({initialEntries: ['/']}),
       defaultErrorComponent: PopoverRouteErrorPage,
     });
-    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
-    const canvas = await mount(
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>,
-    );
+    const canvas = await mount(<RouterProvider router={router} />);
     await userEvent.click(await canvas.findByRole('button', {name: 'Try Again'}));
     await expect(await canvas.findByText('loaded')).toBeVisible();
     await expect(loader).toHaveBeenCalledTimes(2);
@@ -44,20 +39,16 @@ export const RefetchesFailedQuery: Story = {
     const queryFn = fn<() => Promise<string>>()
       .mockRejectedValueOnce(new Error('query failed'))
       .mockResolvedValue('loaded');
+    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
     function Data() {
-      return <p>{useSuspenseQuery({queryKey: ['data'], queryFn}).data}</p>;
+      return <p>{useSuspenseQuery({queryKey: ['data'], queryFn}, queryClient).data}</p>;
     }
     const router = createRouter({
       routeTree: createRootRoute({component: Data}),
       history: createMemoryHistory({initialEntries: ['/']}),
       defaultErrorComponent: PopoverRouteErrorPage,
     });
-    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
-    const canvas = await mount(
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>,
-    );
+    const canvas = await mount(<RouterProvider router={router} />);
     await userEvent.click(await canvas.findByRole('button', {name: 'Try Again'}));
     await expect(await canvas.findByText('loaded')).toBeVisible();
     await expect(queryFn).toHaveBeenCalledTimes(2);

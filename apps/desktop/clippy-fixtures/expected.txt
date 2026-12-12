@@ -1,0 +1,6 @@
+apps/desktop/clippy-fixtures/src/lib.rs:11:9 warning clippy::disallowed_methods use of a disallowed method `tauri::Manager::try_state`
+apps/desktop/clippy-fixtures/src/lib.rs:15:9 warning clippy::disallowed_methods use of a disallowed method `tauri::Manager::manage`
+apps/desktop/clippy-fixtures/src/lib.rs:19:13 warning clippy::disallowed_methods use of a disallowed method `tauri::Builder::invoke_handler`
+apps/desktop/clippy-fixtures/src/lib.rs:26:13 warning clippy::disallowed_methods use of a disallowed method `tauri::Builder::build`
+apps/desktop/clippy-fixtures/src/lib.rs:33:13 warning clippy::disallowed_methods use of a disallowed method `tauri::Builder::run`
+apps/desktop/clippy-fixtures/src/lib.rs:7:10 warning clippy::disallowed_methods use of a disallowed method `tauri::Manager::state`
