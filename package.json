@@ -50,7 +50,7 @@
         "playwright": "1.65.2",
         "@vitest/coverage-v8": "4.1.12",
         "@vitest/eslint-plugin": "^1.1.38",
-        "arktype": "^2.1.10",
+        "arktype": "^3.0.0",
         "eslint": "^10.0.2",
         "eslint-plugin-react": "^7.37.4",
         "eslint-plugin-react-hooks": "^7.0.1",
