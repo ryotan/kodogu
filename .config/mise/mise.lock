@@ -36,50 +36,50 @@ checksum = "sha256:3c081c73865e7a3453a9d514cc2ba3d699880621bcf67bb17241ff5194cb1
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-x64-baseline.zip"
 
 [[tools."github:taiki-e/cargo-llvm-cov"]]
-version = "0.9.3"
+version = "0.9.4"
 backend = "github:taiki-e/cargo-llvm-cov"
-specifiers = ["v0.9.3"]
+specifiers = ["v0.9.4"]
 
 [tools."github:taiki-e/cargo-llvm-cov"."platforms.linux-x64"]
-checksum = "sha256:101c2f4e78b964ee777cec857550d8d55d317547d9b7cc9aaff2245bd2046e17"
-url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.3/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/829338576"
+checksum = "sha256:d01fe75620737e7319bedcee93cd3a44d312ed0c0702cff6d4ea3e1a1f98b482"
+url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/841175572"
 provenance = "github-attestations"
 
 [tools."github:taiki-e/cargo-llvm-cov"."platforms.linux-x64-baseline"]
-checksum = "sha256:101c2f4e78b964ee777cec857550d8d55d317547d9b7cc9aaff2245bd2046e17"
-url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.3/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/829338576"
+checksum = "sha256:d01fe75620737e7319bedcee93cd3a44d312ed0c0702cff6d4ea3e1a1f98b482"
+url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/841175572"
 provenance = "github-attestations"
 
 [tools."github:taiki-e/cargo-llvm-cov"."platforms.linux-x64-musl"]
-checksum = "sha256:e330b8010a981bb5114dc9b00321bf214c24f9c5e46f0668e417b00474e8e63d"
-url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.3/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/829339400"
+checksum = "sha256:bbb821cd0a04d712d80a667724b86139373fdf534e51cdbf158ece6d90613267"
+url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/841176731"
 provenance = "github-attestations"
 
 [tools."github:taiki-e/cargo-llvm-cov"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:e330b8010a981bb5114dc9b00321bf214c24f9c5e46f0668e417b00474e8e63d"
-url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.3/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/829339400"
+checksum = "sha256:bbb821cd0a04d712d80a667724b86139373fdf534e51cdbf158ece6d90613267"
+url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/841176731"
 provenance = "github-attestations"
 
 [tools."github:taiki-e/cargo-llvm-cov"."platforms.macos-arm64"]
-checksum = "sha256:02455a5028b7943585f22a351cd32c0159383761687cfb8d29ae26ce95ff3e37"
-url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.3/cargo-llvm-cov-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/829340419"
+checksum = "sha256:9e913b05b0c9760dd1149be824af3f57aa2f5123d546f6a15f200bd24f48ae21"
+url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/841177591"
 provenance = "github-attestations"
 
 [tools."github:taiki-e/cargo-llvm-cov"."platforms.windows-x64"]
-checksum = "sha256:78eba0fce4fcd5cbca24c8cd902dc2a72eab86a16967fa119fffbd9d86d82379"
-url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.3/cargo-llvm-cov-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/829345183"
+checksum = "sha256:dd6d75f0819ff6249a023d01d346fd82abe945ecee5157081ac6b326de6449e2"
+url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/841179647"
 provenance = "github-attestations"
 
 [tools."github:taiki-e/cargo-llvm-cov"."platforms.windows-x64-baseline"]
-checksum = "sha256:78eba0fce4fcd5cbca24c8cd902dc2a72eab86a16967fa119fffbd9d86d82379"
-url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.3/cargo-llvm-cov-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/829345183"
+checksum = "sha256:dd6d75f0819ff6249a023d01d346fd82abe945ecee5157081ac6b326de6449e2"
+url = "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/841179647"
 provenance = "github-attestations"
 
 [[tools.node]]
