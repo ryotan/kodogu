@@ -1616,6 +1616,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "example-desktop"
+version = "0.1.0"
+dependencies = [
+ "example-types",
+ "kodogu-desktop-injection",
+ "kodogu-desktop-tauri-test",
+ "serde_json",
+ "tauri",
+]
+
+[[package]]
+name = "example-domain"
+version = "0.1.0"
+dependencies = [
+ "example-types",
+]
+
+[[package]]
+name = "example-resident"
+version = "0.1.0"
+dependencies = [
+ "example-domain",
+ "example-types",
+ "kodogu-resident-foundation",
+ "redb",
+]
+
+[[package]]
+name = "example-types"
+version = "0.1.0"
+
+[[package]]
 name = "fastrand"
 version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2762,7 +2794,12 @@ dependencies = [
 name = "kodogu"
 version = "0.1.0"
 dependencies = [
+ "example-desktop",
  "kodogu-desktop-foundation",
+ "kodogu-desktop-injection",
+ "kodogu-desktop-tauri-test",
+ "kodogu-resident",
+ "kodogu-resident-foundation",
  "serde_json",
  "suzunari-error",
  "tauri",
@@ -2772,14 +2809,24 @@ dependencies = [
  "tauri-plugin-http",
  "tauri-plugin-opener",
  "tauri-plugin-window-state",
+ "tempfile",
  "time",
  "tracing",
+]
+
+[[package]]
+name = "kodogu-clippy-fixtures"
+version = "0.1.0"
+dependencies = [
+ "tauri",
 ]
 
 [[package]]
 name = "kodogu-desktop-foundation"
 version = "0.1.0"
 dependencies = [
+ "kodogu-desktop-injection",
+ "kodogu-desktop-tauri-test",
  "kodogu-resident-foundation",
  "redb",
  "serde",
@@ -2788,11 +2835,51 @@ dependencies = [
  "tauri",
  "tauri-plugin-deep-link",
  "tauri-plugin-single-instance",
- "tempfile",
  "time",
- "tokio",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "kodogu-desktop-injection"
+version = "0.1.0"
+dependencies = [
+ "kodogu-desktop-injection-macros",
+ "kodogu-desktop-tauri-test",
+ "proptest",
+ "serde_json",
+ "suzunari-error",
+ "tauri",
+ "tracing",
+]
+
+[[package]]
+name = "kodogu-desktop-injection-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "kodogu-desktop-tauri-test"
+version = "0.1.0"
+dependencies = [
+ "kodogu-desktop-injection",
+ "serde_json",
+ "tauri",
+]
+
+[[package]]
+name = "kodogu-resident"
+version = "0.1.0"
+dependencies = [
+ "example-resident",
+ "kodogu-resident-foundation",
+ "redb",
+ "suzunari-error",
+ "tempfile",
 ]
 
 [[package]]

@@ -9,12 +9,10 @@ import {create} from 'mutative';
 
 import {appConfigFixture} from '#commands/appConfig.fixture';
 import {CssColor} from '#config';
-import {appConfigQuery} from '#hooks/useAppConfig';
+import {appConfigQueryKey} from '#hooks/useAppConfig';
 import {useConfiguredDesignTokens} from '#hooks/useConfiguredDesignTokens';
-
-const {mockInvoke} = vi.hoisted(() => ({mockInvoke: vi.fn().mockResolvedValue(undefined)}));
-
-vi.mock('@tauri-apps/api/core', () => ({invoke: mockInvoke}));
+import {FoundationContextProvider} from '#hooks/useFoundationContext';
+import {fakeFoundationContext} from '#hooks/useFoundationContext.fixture';
 
 function DesignTokenConsumer(): ReactElement {
   useConfiguredDesignTokens();
@@ -40,11 +38,13 @@ describe('useConfiguredDesignTokens', () => {
 
   it('sets CSS custom properties on document root after mount', async () => {
     const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
-    qc.setQueryData(appConfigQuery.queryKey, appConfigFixture);
+    qc.setQueryData(appConfigQueryKey, appConfigFixture);
 
     await render(
       <QueryClientProvider client={qc}>
-        <DesignTokenConsumer />
+        <FoundationContextProvider context={fakeFoundationContext()}>
+          <DesignTokenConsumer />
+        </FoundationContextProvider>
       </QueryClientProvider>,
     );
 
@@ -60,17 +60,19 @@ describe('useConfiguredDesignTokens', () => {
 
   it('updates CSS custom properties when config changes', async () => {
     const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
-    qc.setQueryData(appConfigQuery.queryKey, appConfigFixture);
+    qc.setQueryData(appConfigQueryKey, appConfigFixture);
 
     await render(
       <QueryClientProvider client={qc}>
-        <DesignTokenConsumer />
+        <FoundationContextProvider context={fakeFoundationContext()}>
+          <DesignTokenConsumer />
+        </FoundationContextProvider>
       </QueryClientProvider>,
     );
 
     // Update cached config
     qc.setQueryData(
-      appConfigQuery.queryKey,
+      appConfigQueryKey,
       create(appConfigFixture, draft => {
         draft.popover.appearance.surfaceColor = CssColor('rgba(0, 0, 0, 1)');
       }),

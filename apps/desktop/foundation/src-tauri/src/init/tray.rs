@@ -4,6 +4,10 @@ use tauri::menu::{Menu, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Runtime};
 
+use std::sync::Arc;
+
+use super::popover::Popover;
+
 #[suzunari_error]
 #[suzu(context(suffix(Error)))]
 pub enum TraySetupError {
@@ -17,20 +21,48 @@ pub enum TraySetupError {
     BuildIcon { source: tauri::Error },
 }
 
-pub fn setup<R: Runtime>(app: &AppHandle<R>) -> Result<TrayIcon<R>, TraySetupError> {
+/// The ID of the application's one tray icon, by which `AppHandle::tray_by_id` finds it.
+pub const TRAY_ID: &str = "kodogu";
+
+/// A left click on the icon toggles `popover`.
+///
+/// The popover is what the foundation's `build` returns, so the tray cannot be set up without building the
+/// foundation:
+///
+/// ```compile_fail
+/// # fn assemble<R: tauri::Runtime>(app: &tauri::App<R>) {
+/// let tray = kodogu_desktop_foundation::init::tray::setup(app.handle());
+/// # }
+/// ```
+///
+/// ```no_run
+/// # fn assemble<R: tauri::Runtime>(
+/// #     app: kodogu_desktop_injection::PendingApp<R>,
+/// #     foundation: kodogu_desktop_foundation::Foundation,
+/// # ) -> Result<(), Box<dyn std::error::Error>> {
+/// let app = app.build()?;
+/// let tray = kodogu_desktop_foundation::init::tray::setup(app.handle(), &foundation.popover)?;
+/// # Ok(())
+/// # }
+/// ```
+pub fn setup<R: Runtime>(
+    app: &AppHandle<R>,
+    popover: &Arc<Popover>,
+) -> Result<TrayIcon<R>, TraySetupError> {
+    let popover = Arc::clone(popover);
     let icon =
         Image::from_bytes(include_bytes!("../../icons/tray-icon.png")).context(IconLoadError)?;
 
     let quit = PredefinedMenuItem::quit(app, Some("Quit KoDoGu")).context(AddQuitMenuError)?;
     let menu = Menu::with_items(app, &[&quit]).context(AddMenuError)?;
 
-    TrayIconBuilder::new()
+    TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
         .icon_as_template(true)
         .tooltip("KoDoGu")
         .menu(&menu)
         .show_menu_on_left_click(false)
-        .on_tray_icon_event(|tray_handle, event| {
+        .on_tray_icon_event(move |tray_handle, event| {
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
@@ -38,7 +70,7 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> Result<TrayIcon<R>, TraySetupErr
                 ..
             } = event
             {
-                super::popover::toggle(tray_handle.app_handle(), rect);
+                popover.toggle(tray_handle.app_handle(), rect);
             }
         })
         .build(app)

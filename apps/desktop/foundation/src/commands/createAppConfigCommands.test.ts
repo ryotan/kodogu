@@ -1,16 +1,16 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {invoke} from '@tauri-apps/api/core';
 import {create} from 'mutative';
 
 import {Milliseconds} from '#config';
 
-import {getConfig, setConfig} from './appConfig';
 import {appConfigFixture} from './appConfig.fixture';
+import {createAppConfigCommands} from './createAppConfigCommands';
+import type {Invoke} from './Invoke';
 
-vi.mock('@tauri-apps/api/core', () => ({invoke: vi.fn()}));
-
-const mockInvoke = vi.mocked(invoke);
+// Stands in for Tauri's `invoke`, which the startup gives. `invoke` is generic in its result; the mock is not.
+const mockInvoke = vi.fn<(command: string, args?: Record<string, unknown>) => Promise<unknown>>();
+const {get: getConfig, set: setConfig} = createAppConfigCommands(mockInvoke as unknown as Invoke);
 
 // =============================================================================
 // getConfig

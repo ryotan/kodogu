@@ -19,7 +19,9 @@ import {appConfigFixture} from '#commands/appConfig.fixture';
 import type {AppConfig} from '#config';
 import {CssColor} from '#config';
 import {createQueryClient} from '#createQueryClient';
-import {appConfigQuery} from '#hooks/useAppConfig';
+import {appConfigQueryKey} from '#hooks/useAppConfig';
+import {FoundationContextProvider} from '#hooks/useFoundationContext';
+import {fakeFoundationContext} from '#hooks/useFoundationContext.fixture';
 import {useStable} from '#hooks/useStable';
 
 import {RootLayout} from './RootLayout';
@@ -39,7 +41,7 @@ const tokenNames = [
 function RootExample(): ReactElement {
   const queryClient = useStable(() => {
     const client = createQueryClient();
-    client.setQueryData(appConfigQuery.queryKey, appConfigFixture);
+    client.setQueryData(appConfigQueryKey, appConfigFixture);
     return client;
   });
   const router = useStable(() => {
@@ -48,17 +50,19 @@ function RootExample(): ReactElement {
     return createRouter({
       routeTree: root.addChildren([child]),
       history: createMemoryHistory({initialEntries: ['/']}),
-      context: {queryClient, loadBeforeFirstScreen: () => Promise.resolve()},
+      context: {loadBeforeFirstScreen: () => Promise.resolve()},
     });
   });
   useEffect(() => () => queryClient.clear(), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <button onClick={() => queryClient.setQueryData(appConfigQuery.queryKey, updatedConfig)} type='button'>
-        Change theme
-      </button>
-      <RouterProvider router={router} />
+      <FoundationContextProvider context={fakeFoundationContext()}>
+        <button onClick={() => queryClient.setQueryData(appConfigQueryKey, updatedConfig)} type='button'>
+          Change theme
+        </button>
+        <RouterProvider router={router} />
+      </FoundationContextProvider>
     </QueryClientProvider>
   );
 }

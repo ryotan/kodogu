@@ -1,4 +1,6 @@
 {
   "extends": "@kodogu/tsconfig/react.json",
+  // The route definitions include the example's, which only the route tree for tests has.
+  "compilerOptions": { "customConditions": ["kodogu-example-routes"] },
   "include": ["src", "gen"]
 }

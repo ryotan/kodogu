@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use serde::Serialize;
 use suzunari_error::StackReport;
 use tauri::State;
@@ -30,8 +32,8 @@ impl From<ConfigError> for CommandError {
 ///
 /// Async so Tauri runs this on the tokio thread pool instead of the main thread,
 /// keeping the UI responsive even if `RwLock::read()` briefly contends.
-#[tauri::command]
-pub async fn get_config(state: State<'_, AppConfigStore>) -> Result<AppConfig, CommandError> {
+#[kodogu_desktop_injection::command]
+pub async fn get_config(state: State<'_, Arc<AppConfigStore>>) -> Result<AppConfig, CommandError> {
     Ok(state.get())
 }
 
@@ -39,9 +41,9 @@ pub async fn get_config(state: State<'_, AppConfigStore>) -> Result<AppConfig, C
 ///
 /// Async so Tauri runs this on the tokio thread pool, keeping the main thread
 /// free even though `begin_write()` may block synchronously.
-#[tauri::command]
+#[kodogu_desktop_injection::command]
 pub async fn set_config(
-    state: State<'_, AppConfigStore>,
+    state: State<'_, Arc<AppConfigStore>>,
     config: AppConfig,
 ) -> Result<(), CommandError> {
     state.set(config).map_err(CommandError::from)
@@ -50,10 +52,16 @@ pub async fn set_config(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
+
+    use kodogu_desktop_injection::OnDuplicate;
+    use kodogu_desktop_tauri_test::{invoke, pending_app};
+    use kodogu_resident_foundation::config::AppConfigStore;
     use kodogu_resident_foundation::config::domain::{LogicalPixel, Milliseconds};
     use redb::{Database, backends::InMemoryBackend};
-    use tauri::Manager;
-    use tauri::test::noop_assets;
+    use serde_json::json;
+    use tauri::test::MockRuntime;
+    use tauri::{App, WebviewWindow, WebviewWindowBuilder};
 
     fn in_memory_db() -> Database {
         Database::builder()
@@ -61,62 +69,73 @@ mod tests {
             .expect("in-memory database")
     }
 
-    fn app_with_store(store: AppConfigStore) -> tauri::App<tauri::test::MockRuntime> {
-        let app = tauri::test::mock_builder()
-            .build(tauri::test::mock_context(noop_assets()))
-            .expect("mock app");
-        app.manage(store);
-        app
+    /// The application with the two commands, which receive `store`, and its window, from which the WebView calls
+    /// them.
+    fn app_with_store(store: AppConfigStore) -> (App<MockRuntime>, WebviewWindow<MockRuntime>) {
+        let mut app = pending_app(OnDuplicate::Reject);
+        app.package_commands()
+            .add(kodogu_desktop_injection::generate_commands![get_config, set_config])
+            .provide(Arc::new(store));
+        let app = app.build().expect("build");
+        let webview = WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .expect("webview");
+        (app, webview)
+    }
+
+    fn get(webview: &WebviewWindow<MockRuntime>) -> AppConfig {
+        serde_json::from_value(invoke(webview, "get_config", json!({})).unwrap()).unwrap()
+    }
+
+    fn set(webview: &WebviewWindow<MockRuntime>, config: AppConfig) {
+        assert_eq!(
+            invoke(webview, "set_config", json!({ "config": config })),
+            Ok(serde_json::Value::Null)
+        );
     }
 
     // -------------------------------------------------------------------------
     // get_config
     // -------------------------------------------------------------------------
 
-    #[tokio::test]
-    async fn get_config_returns_default_config() {
-        let app = app_with_store(AppConfigStore::new(in_memory_db()).expect("store"));
-        let config = get_config(app.state()).await.expect("ok");
+    #[test]
+    fn get_config_returns_default_config() {
+        let (_app, webview) = app_with_store(AppConfigStore::new(in_memory_db()).expect("store"));
+        let config = get(&webview);
         assert_eq!(config.popover.behavior.toggle_debounce_ms, Milliseconds(300));
         assert_eq!(config.popover.layout.initial_width, LogicalPixel(480.0));
     }
 
-    #[tokio::test]
-    async fn get_config_returns_persisted_value() {
+    #[test]
+    fn get_config_returns_persisted_value() {
         let store = AppConfigStore::new(in_memory_db()).expect("store");
         let mut config = store.get();
         config.popover.behavior.toggle_debounce_ms = Milliseconds(999);
         store.set(config).expect("set");
 
-        let config = get_config(app_with_store(store).state()).await.expect("ok");
-        assert_eq!(config.popover.behavior.toggle_debounce_ms, Milliseconds(999));
+        let (_app, webview) = app_with_store(store);
+        assert_eq!(get(&webview).popover.behavior.toggle_debounce_ms, Milliseconds(999));
     }
 
     // -------------------------------------------------------------------------
     // set_config
     // -------------------------------------------------------------------------
 
-    #[tokio::test]
-    async fn set_config_persists_zero_value() {
-        let app = app_with_store(AppConfigStore::new(in_memory_db()).expect("store"));
+    #[test]
+    fn set_config_persists_zero_value() {
+        let (_app, webview) = app_with_store(AppConfigStore::new(in_memory_db()).expect("store"));
         let mut config = AppConfig::default();
         config.popover.behavior.toggle_debounce_ms = Milliseconds(0);
-        set_config(app.state(), config).await.expect("ok");
-        assert_eq!(
-            get_config(app.state()).await.expect("ok").popover.behavior.toggle_debounce_ms,
-            Milliseconds(0)
-        );
+        set(&webview, config);
+        assert_eq!(get(&webview).popover.behavior.toggle_debounce_ms, Milliseconds(0));
     }
 
-    #[tokio::test]
-    async fn set_config_persists_custom_value() {
-        let app = app_with_store(AppConfigStore::new(in_memory_db()).expect("store"));
+    #[test]
+    fn set_config_persists_custom_value() {
+        let (_app, webview) = app_with_store(AppConfigStore::new(in_memory_db()).expect("store"));
         let mut config = AppConfig::default();
         config.popover.behavior.toggle_debounce_ms = Milliseconds(500);
-        set_config(app.state(), config).await.expect("ok");
-        assert_eq!(
-            get_config(app.state()).await.expect("ok").popover.behavior.toggle_debounce_ms,
-            Milliseconds(500)
-        );
+        set(&webview, config);
+        assert_eq!(get(&webview).popover.behavior.toggle_debounce_ms, Milliseconds(500));
     }
 }

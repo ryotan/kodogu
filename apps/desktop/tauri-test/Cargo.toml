@@ -1,0 +1,16 @@
+[package]
+name = "kodogu-desktop-tauri-test"
+description = { workspace = true }
+version = { workspace = true }
+edition = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+authors = { workspace = true }
+
+[lints]
+workspace = true
+
+[dependencies]
+kodogu-desktop-injection = { workspace = true }
+serde_json = { workspace = true }
+tauri = { workspace = true, features = ["test"] }
