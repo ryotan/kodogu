@@ -25,8 +25,7 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> Result<TrayIcon<R>, TraySetupErr
     let menu = Menu::with_items(app, &[&quit]).context(AddMenuError)?;
 
     TrayIconBuilder::new()
-        .icon(icon)
-        .icon_as_template(true)
+        .icon_templated(icon)
         .tooltip("KoDoGu")
         .menu(&menu)
         .show_menu_on_left_click(false)
