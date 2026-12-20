@@ -217,8 +217,8 @@ jobs:
         with:
           name: browser-test-failures-${{ runner.os }}
           path: |
-            apps/desktop/*/.vitest-attachments/
-            tools/*/desktop/.vitest-attachments/
+            apps/desktop/*/.vitest/attachments/
+            tools/*/desktop/.vitest/attachments/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 5
