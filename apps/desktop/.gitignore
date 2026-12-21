@@ -26,7 +26,7 @@ dist-ssr
 *storybook.log
 
 # Test artifacts
-.vitest-attachments/
+.vitest/
 
 # Test coverage
 coverage/

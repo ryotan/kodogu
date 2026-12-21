@@ -39,7 +39,7 @@ export function createConfig(dirname: string) {
       '**/coverage',
       '**/storybook-static',
       '**/test-results',
-      '**/.vitest-attachments',
+      '**/.vitest',
     ]),
     name('#setup/typescript-react')(
       ts({
