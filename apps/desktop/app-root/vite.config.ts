@@ -51,8 +51,8 @@ export default defineConfig(() => ({
     port: port,
     strictPort: true,
     host: host ?? false,
-    // hmr host and port of ws client in mobile apps is not set by default, so we need to set it manually
-    hmr: host ? {host, port} : undefined,
+    // The WebSocket host and port for the HMR client in mobile apps are not set by default, so set them manually.
+    ws: host ? {host, port} : undefined,
     watch: {
       // 3. tell vite to ignore watching `src-tauri`
       ignored: ['**/src-tauri/**'],
