@@ -3,8 +3,6 @@ import type {ComponentProps, ReactElement} from 'react';
 import {CheckCircledIcon, CrossCircledIcon} from '@radix-ui/react-icons';
 import {Flex, IconButton, Popover, Text, TextField} from '@radix-ui/themes';
 
-import {ArkError} from 'arktype';
-
 import {useFieldContext} from '../FormContext';
 
 export type InputTextProps = Omit<ComponentProps<typeof TextField.Root>, 'name' | 'onChange' | 'type' | 'value'> & {
@@ -14,6 +12,11 @@ export type InputTextProps = Omit<ComponentProps<typeof TextField.Root>, 'name' 
 type ErrorPopoverProps = {
   errors: unknown[];
 };
+
+// Standard Schema validators, such as arktype, report each issue as a plain object with a message.
+function hasMessage(error: unknown): error is {readonly message: string} {
+  return typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string';
+}
 
 function ErrorPopover({errors}: ErrorPopoverProps): ReactElement {
   return (
@@ -25,9 +28,9 @@ function ErrorPopover({errors}: ErrorPopoverProps): ReactElement {
       </Popover.Trigger>
       <Popover.Content>
         {errors.map((e, idx) => {
-          if (e instanceof ArkError) {
+          if (hasMessage(e)) {
             return (
-              <Text color='red' key={`${e.path.join('.')}-${idx}`} size='1'>
+              <Text color='red' key={`${e.message}-${idx}`} size='1'>
                 {e.message}
               </Text>
             );
