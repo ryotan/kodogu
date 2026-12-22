@@ -2,8 +2,8 @@ use super::errors::{InvalidNonceLengthError, MacAlgorithms, MacError, Verificati
 use super::traits::{Mac, MacGenerator, MacVerifier};
 use super::types::MacTag;
 use crate::{Aes256GcmKey, Nonce};
-use aes_gcm::aead::{Aead, AeadInPlace};
-use aes_gcm::{Aes256Gcm, KeyInit};
+use aes_gcm::aead::Aead;
+use aes_gcm::{AeadInOut, Aes256Gcm, KeyInit};
 use suzunari_error::ResultExt;
 
 const GMAC_NONCE_SIZE: usize = 12;
@@ -53,14 +53,11 @@ impl Gmac {
         nonce: &Nonce,
     ) -> Result<MacTag, MacError> {
         let nonce_array = validate_nonce_length(nonce)?;
-        let cipher = Aes256Gcm::new(key.as_bytes().into());
+        let cipher = Aes256Gcm::new((&key.0).into());
 
         // GMAC is AES-GCM over an empty plaintext with the message as AAD
         let ciphertext_with_tag = cipher
-            .encrypt(
-                nonce_array.as_slice().into(),
-                aes_gcm::aead::Payload { msg: &[], aad: message },
-            )
+            .encrypt((&nonce_array).into(), aes_gcm::aead::Payload { msg: &[], aad: message })
             .map_err(|_| hmac::digest::MacError)
             .context(VerificationFailedError { algorithm: MacAlgorithms::Gmac })?;
 
@@ -84,11 +81,16 @@ impl Gmac {
             .try_into()
             .map_err(|_| hmac::digest::MacError)
             .context(VerificationFailedError { algorithm: MacAlgorithms::Gmac })?;
-        let cipher = Aes256Gcm::new(key.as_bytes().into());
+        let cipher = Aes256Gcm::new((&key.0).into());
 
         // GMAC authenticates the message as AAD with no ciphertext.
         cipher
-            .decrypt_in_place_detached(nonce_array.as_slice().into(), message, &mut [], tag.into())
+            .decrypt_inout_detached(
+                (&nonce_array).into(),
+                message,
+                (&mut [][..]).into(),
+                tag.into(),
+            )
             .map_err(|_| hmac::digest::MacError)
             .context(VerificationFailedError { algorithm: MacAlgorithms::Gmac })
     }

@@ -24,8 +24,10 @@ aes-gcm = { workspace = true }
 aes-gcm-siv = { workspace = true }
 argon2 = { workspace = true }
 bcrypt-pbkdf = { workspace = true }
+# Not used directly: listed so that the zeroize feature of the workspace dependency clears bcrypt-pbkdf's Blowfish
+# state.
+blowfish = { workspace = true }
 cbc = { workspace = true, features = ['alloc'] }
-concat-kdf = { workspace = true }
 chacha20 = { workspace = true }
 chacha20poly1305 = { workspace = true }
 cmac = { workspace = true }
@@ -33,12 +35,16 @@ ctr = { workspace = true }
 ed25519-dalek = { workspace = true, features = ["pkcs8", "pem"] }
 hkdf = { workspace = true }
 hmac = { workspace = true }
+one-step-kdf = { workspace = true }
 scrypt = { workspace = true }
 p256 = { workspace = true }
 p384 = { workspace = true }
 pbkdf2 = { workspace = true }
 pkcs8 = { workspace = true, features = ["pem"] }
 poly1305 = { workspace = true }
+# Not used directly: listed so that the zeroize feature of the workspace dependency clears AES-GCM-SIV's POLYVAL state,
+# which aes-gcm-siv's own zeroize feature does not enable.
+polyval = { workspace = true }
 rand = { workspace = true }
 rsa = { workspace = true }
 sha2 = { workspace = true }

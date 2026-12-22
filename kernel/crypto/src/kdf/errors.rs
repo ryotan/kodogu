@@ -64,19 +64,15 @@ pub enum KdfError {
     #[suzu(display(
         "{algorithm}: output length {length} bytes exceeds algorithm maximum (255 * hash length)"
     ))]
-    HkdfOutputTooLong {
-        algorithm: KdfAlgorithm,
-        length: usize,
-        #[suzu(from)]
-        source: hkdf::InvalidLength,
-    },
+    HkdfOutputTooLong { algorithm: KdfAlgorithm, length: usize, source: hkdf::InvalidLength },
 
     /// Argon2id invalid parameters (includes salt/password/output validation).
     #[suzu(display("Argon2id: invalid parameters"))]
-    Argon2InvalidParams {
-        #[suzu(from)]
-        source: argon2::Error,
-    },
+    Argon2InvalidParams { source: argon2::Error },
+
+    /// Argon2id could not allocate the working memory that its memory cost requires.
+    #[suzu(display("Argon2id: not enough memory for the memory cost of {memory_kib} KiB"))]
+    Argon2OutOfMemory { memory_kib: u32, source: argon2::Error },
 
     /// Scrypt key derivation failed (output length exceeded).
     #[suzu(display("Scrypt: key derivation failed"))]
@@ -84,11 +80,7 @@ pub enum KdfError {
 
     /// ConcatKDF derivation failed (empty input or output length exceeded).
     #[suzu(display("{algorithm}: ConcatKDF derivation failed"))]
-    ConcatKdfDerivationFailed {
-        algorithm: KdfAlgorithm,
-        #[suzu(from)]
-        source: concat_kdf::Error,
-    },
+    ConcatKdfDerivationFailed { algorithm: KdfAlgorithm, source: one_step_kdf::Error },
 
     /// X963KDF derivation failed (empty input or output length exceeded).
     #[suzu(display("{algorithm}: X963KDF derivation failed"))]
@@ -96,10 +88,7 @@ pub enum KdfError {
 
     /// bcrypt-pbkdf derivation failed (invalid parameters or output length exceeded).
     #[suzu(display("bcrypt-pbkdf: derivation failed"))]
-    BcryptPbkdfDerivationFailed {
-        #[suzu(from)]
-        source: bcrypt_pbkdf::Error,
-    },
+    BcryptPbkdfDerivationFailed { source: bcrypt_pbkdf::Error },
 }
 
 #[cfg(test)]

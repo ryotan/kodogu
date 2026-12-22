@@ -22,7 +22,6 @@ pub enum AeadError {
         cipher: AeadCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
@@ -32,17 +31,12 @@ pub enum AeadError {
         cipher: AeadCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
     /// Authentication failed during decryption
     #[suzu(display("{cipher:?}: authentication failed"))]
-    AuthenticationFailed {
-        cipher: AeadCiphers,
-        #[suzu(from)]
-        source: aead::Error,
-    },
+    AuthenticationFailed { cipher: AeadCiphers, source: aead::Error },
 
     /// Invalid authentication tag length
     #[suzu(display("{cipher:?}: invalid tag length {actual} bytes (expected {expected} bytes)"))]
@@ -50,7 +44,6 @@ pub enum AeadError {
         cipher: AeadCiphers,
         expected: usize,
         actual: usize,
-        #[suzu(from)]
         source: TryFromSliceError,
     },
 
