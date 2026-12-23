@@ -4,23 +4,33 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
+    "./routeLoads": "./src/routeLoads.ts",
     "./router": "./src/router.ts",
     "./routes/__root": "./src/routes/__root.ts"
+  },
+  "imports": {
+    "#routeLoads": "./src/routeLoads.ts",
+    "#route-tree": "./gen/router/routes.ts"
   },
   "dependencies": {
     "@tanstack/history": "catalog:default",
     "@tanstack/react-query": "catalog:default",
     "@tanstack/react-router": "catalog:default",
-    "@tanstack/router-core": "catalog:default"
+    "@tanstack/router-core": "catalog:default",
+    "react": "catalog:default"
   },
   "devDependencies": {
     "@kodogu/eslint-config": "workspace:*",
     "@kodogu/tsconfig": "workspace:*",
     "@kodogu/vitest-config": "workspace:*",
+    "@types/react": "catalog:default",
+    "@vitest/browser-playwright": "catalog:default",
     "@vitest/coverage-v8": "catalog:default",
     "eslint": "catalog:default",
+    "react-dom": "catalog:default",
     "typescript": "catalog:default",
     "vite": "catalog:default",
-    "vitest": "catalog:default"
+    "vitest": "catalog:default",
+    "vitest-browser-react": "catalog:default"
   }
 }

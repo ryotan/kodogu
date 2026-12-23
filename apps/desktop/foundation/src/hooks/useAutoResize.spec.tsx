@@ -1,10 +1,12 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {render} from 'vitest-browser-react';
 
-import type {ReactElement} from 'react';
+import type {ReactElement, ReactNode} from 'react';
 
-import {resizePopover} from '#commands/popover';
+import type {PopoverCommands} from '#commands/createPopoverCommands';
 import {useAutoResize} from '#hooks/useAutoResize';
+import {FoundationContextProvider} from '#hooks/useFoundationContext';
+import {fakeFoundationContext} from '#hooks/useFoundationContext.fixture';
 import {reportError} from '#reportError';
 
 beforeEach(() => {
@@ -12,14 +14,30 @@ beforeEach(() => {
   mockReportError.mockClear();
 });
 
-vi.mock('#commands/popover', () => ({resizePopover: vi.fn().mockResolvedValue(undefined)}));
 vi.mock('#reportError', () => ({reportError: vi.fn()}));
 
 const mockReportError = vi.mocked(reportError);
-const mockResizePopover = vi.mocked(resizePopover);
+// The hook receives this in place of the command that calls Tauri.
+const mockResizePopover = vi.fn<PopoverCommands['resize']>().mockResolvedValue(undefined);
+
+// Built once, as the foundation builds its context once: a context built on every render would give the hook a new
+// command each time.
+const context = fakeFoundationContext({popoverCommands: {resize: mockResizePopover}});
+
+function WithContext({children}: {children: ReactNode}): ReactElement {
+  return <FoundationContextProvider context={context}>{children}</FoundationContextProvider>;
+}
 
 // Simulates the popover layout: outer (viewport) > scroll area > content (ref).
 function TestComponent({contentHeight}: {contentHeight: number}): ReactElement {
+  return (
+    <WithContext>
+      <ResizingContent contentHeight={contentHeight} />
+    </WithContext>
+  );
+}
+
+function ResizingContent({contentHeight}: {contentHeight: number}): ReactElement {
   const {resizeCallbackRef} = useAutoResize();
   return (
     <div style={{height: 500, display: 'flex', flexDirection: 'column'}}>
@@ -185,7 +203,11 @@ describe('useAutoResize — no scroll area', () => {
       return <div data-testid='probe' ref={resizeCallbackRef} />;
     }
 
-    await render(<NoScrollAreaComponent />);
+    await render(
+      <WithContext>
+        <NoScrollAreaComponent />
+      </WithContext>,
+    );
 
     // Trigger the captured callback with a detached element (parentElement === null)
     const detached = document.createElement('div');
