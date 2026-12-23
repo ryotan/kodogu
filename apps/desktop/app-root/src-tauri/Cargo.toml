@@ -24,6 +24,8 @@ tauri-build = { workspace = true, features = [] }
 
 [dependencies]
 kodogu-desktop-foundation = { workspace = true }
+kodogu-desktop-injection = { workspace = true }
+kodogu-resident = { workspace = true }
 # The code that `tauri::generate_context!` and `tauri::generate_handler!` write names `serde_json`.
 serde_json = { workspace = true }
 suzunari-error = { workspace = true }
@@ -35,5 +37,16 @@ tauri-plugin-opener = { workspace = true }
 time = { workspace = true, features = ["macros", "serde-human-readable", "local-offset"] }
 tracing = { workspace = true }
 
+[dev-dependencies]
+kodogu-desktop-tauri-test = { workspace = true }
+kodogu-resident-foundation = { workspace = true }
+tauri = { workspace = true, features = ["test"] }
+tempfile = { workspace = true }
+
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-window-state = { workspace = true }
+
+# Starts the application on the main thread, which the tray and the menu need: the file is its own `main`.
+[[test]]
+name = "start"
+harness = false
