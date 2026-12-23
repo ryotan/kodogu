@@ -17,6 +17,11 @@
       <sourceFolder url="file://$MODULE_DIR$/apps/resident/foundation/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/apps/resident/startup/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/codec/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/types/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/domain/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/resident/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/desktop/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/example/desktop/src-tauri/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/crypto/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/store/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/kernel/codec/tests" isTestSource="true" />

@@ -12,12 +12,16 @@ import {routeTree} from '#route-tree';
 
 import type {RouterContext} from './routeLoads.ts';
 import {createRouterContext, loadOf} from './routeLoads.ts';
-import type {AppRouter, CertainIdsOf, RouteEntry, RouteErrorPage, RouteId} from './router.ts';
+import type {AppRouter, CertainIdsOf, FoundationRouteId, RouteEntry, RouteErrorPage, RouteId} from './router.ts';
 import {BoundScreens, boundRouteErrorPage, createAppRouter, createPackageRouter} from './router.ts';
 
-// The screens that the tests bind: each renders only its child. The routes are read from the tree,
-// so that a route that is added changes no test here.
+// The screens that the tests bind: each renders only its child. The route tree of the tests has the example's route
+// (`kodogu-example-routes`), as a tool's route. The routes are read from the tree, so that a tool that is added changes
+// no test here.
+type ToolRouteId = Exclude<RouteId, FoundationRouteId>;
 const everyRouteId = Object.keys(createRouter({routeTree, context: createRouterContext({})}).routesById) as RouteId[];
+const isToolRouteId = (id: RouteId): id is ToolRouteId => id.startsWith('/(tools)/');
+const isFoundationRouteId = (id: RouteId): id is FoundationRouteId => !isToolRouteId(id);
 
 // What a loader runs, doing nothing.
 const idle = () => Promise.resolve();
@@ -53,6 +57,8 @@ function certainly<TId extends RouteId>(entries: readonly RouteEntry[], Provider
 }
 const full: Full = certainly(everyRoute);
 const fullAgain: Full = certainly(everyRoute);
+const foundation = certainly<FoundationRouteId>(outlets(everyRouteId.filter(isFoundationRouteId)));
+const toolsOnly = certainly<ToolRouteId>(outlets(everyRouteId.filter(isToolRouteId)));
 const partial = bind({id: '/popover', component: Outlet});
 type OneRoute = typeof partial;
 const none = bind();
@@ -418,6 +424,12 @@ describe('the router with every package once', () => {
     const screens = either<[Full], readonly [Full]>([full], [full] as const);
     assertType(createAppRouter({...options, screens}));
   });
+
+  // An element whose type is a union of two different bound screens, each with the tool's route.
+  it('type-checks with a union in an element whose variants each have the routes that the others lack', () => {
+    const element = either<typeof toolsOnly, Full>(toolsOnly, full);
+    assertType(createAppRouter({...options, screens: [foundation, element]}));
+  });
 });
 
 describe('the router with a package missing', () => {
@@ -449,12 +461,31 @@ describe('the router with a package missing', () => {
     // @ts-expect-error -- one variant of the element has no screen
     assertType(createAppRouter({...options, screens: [element]}));
   });
+
+  it("does not type-check without the tool's screens", () => {
+    // @ts-expect-error -- the tool's route has no screen
+    expect(() => createAppRouter({...options, screens: [foundation]})).toThrow('has no screen');
+  });
+
+  it("does not type-check with a union in an element, one variant without the tool's route", () => {
+    const element = either<typeof toolsOnly, typeof foundation>(toolsOnly, foundation);
+    // @ts-expect-error -- one variant of the element has no screen for the tool's route
+    assertType(createAppRouter({...options, screens: [foundation, element]}));
+  });
 });
 
 // A route with two screens is found when the router is created, before the first screen.
 describe('the router with a package twice', () => {
   it('stops a build for development', () => {
     expect(() => createAppRouter({...options, screens: [full, fullAgain]})).toThrow(
+      'The route __root__ has two screens',
+    );
+  });
+
+  it('stops a build for development for a screen beyond what the type of the bound screens shows', () => {
+    const wider: BoundScreens<ToolRouteId> = full;
+
+    expect(() => createAppRouter({...options, screens: [foundation, wider]})).toThrow(
       'The route __root__ has two screens',
     );
   });
@@ -545,6 +576,14 @@ describe('the router with a route missing', () => {
 
     await expect.element(screen.getByText('Not Found')).toBeVisible();
     expect(screen.getByText('popover').query()).toBeNull();
+  });
+
+  // TypeScript keeps the type of a tuple whose elements are taken out.
+  it('is not created when the list lost a screen after the type check knew it', () => {
+    const screens: [typeof foundation, typeof toolsOnly] = [foundation, toolsOnly];
+    screens.pop();
+
+    expect(() => createAppRouter({...options, screens})).toThrow('has no screen');
   });
 
   it('does not type-check as a tuple written in place', () => {

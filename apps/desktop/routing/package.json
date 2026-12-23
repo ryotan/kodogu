@@ -10,7 +10,10 @@
   },
   "imports": {
     "#routeLoads": "./src/routeLoads.ts",
-    "#route-tree": "./gen/router/routes.ts"
+    "#route-tree": {
+      "kodogu-example-routes": "./gen/router/routes-with-example.ts",
+      "default": "./gen/router/routes.ts"
+    }
   },
   "dependencies": {
     "@tanstack/history": "catalog:default",
