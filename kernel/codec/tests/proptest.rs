@@ -1129,9 +1129,12 @@ proptest! {
         prop_assert_eq!(decoded, data, "Printable ASCII should round-trip correctly");
     }
 
-    /// Property: Non-printable bytes are encoded
+    /// Property: Non-printable bytes are encoded, except in data made only of CRLF line breaks, which stay as they are
     #[test]
-    fn prop_quoted_printable_encodes_non_printable(data in prop::collection::vec(0u8..=31, 1..50)) {
+    fn prop_quoted_printable_encodes_non_printable(
+        data in prop::collection::vec(0u8..=31, 1..50)
+            .prop_filter("not only CRLF", |v| v.chunks(2).any(|pair| pair != b"\r\n"))
+    ) {
         // Control characters (0-31)
         let encoded = QuotedPrintable::encode(&data);
 
