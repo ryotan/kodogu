@@ -1,7 +1,7 @@
 import type {ReactElement} from 'react';
 
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {type} from 'arktype';
+import {firstIssue, type} from 'arktype';
 import {expect, fn, mocked, waitFor, within} from 'storybook/test';
 
 import {useAppForm} from './Form';
@@ -31,7 +31,7 @@ function FormExample({errorKind, onSubmit}: FormExampleProps): ReactElement {
               const result = nameSchema(value);
               return result instanceof type.errors
                 ? errorKind === 'arktype'
-                  ? result[0]
+                  ? firstIssue(result)
                   : validationMessage
                 : undefined;
             },
@@ -77,7 +77,7 @@ function checkValidation(invalidValue: string): Story['play'] {
     if (!(result instanceof type.errors)) {
       throw new Error('The invalid input unexpectedly passed validation');
     }
-    const message = args.errorKind === 'arktype' ? result[0].message : validationMessage;
+    const message = args.errorKind === 'arktype' ? firstIssue(result).message : validationMessage;
     await waitFor(() => expect(within(dialog).getByText(message)).toBeVisible());
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
