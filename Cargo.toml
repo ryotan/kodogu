@@ -18,6 +18,8 @@ members = [
   'apps/desktop/injection/src-tauri',
   'apps/desktop/injection-macros/src-tauri',
   'apps/desktop/tauri-test',
+  # The calls that Clippy must reject: `cargo:lint:clippy` checks them apart from the rest of the workspace.
+  'apps/desktop/clippy-fixtures',
 ]
 
 [workspace.lints.rust]
