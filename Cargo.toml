@@ -19,10 +19,6 @@ members = [
 [workspace.lints.rust]
 unsafe_code = "forbid"
 
-[workspace.lints.cargo]
-# kernel/crypto does not use ed25519-dalek, p256, p384, rand and rsa yet; revisit after kodogu#153.
-unused_dependencies = "allow"
-
 [workspace.dependencies]
 # Workspace members
 kodogu-desktop-foundation = { path = './apps/desktop/foundation/src-tauri' }
@@ -44,16 +40,12 @@ cmac = { version = "=0.8.0", features = ["zeroize"] }
 ctr = { version = "=0.10.1", features = ["zeroize"] }
 data-encoding = "=2.11.1"
 data-encoding-macro = "=0.1.21"
-ed25519-dalek = "=3.0.0"
 hex-literal = "=1.1.0"
 hkdf = "=0.13.0"
 hmac = { version = "=0.13.0", features = ["zeroize"] }
 one-step-kdf = "=0.1.0-rc.1"
-p256 = "=0.14.0"
-p384 = "=0.14.0"
 pbkdf2 = "=0.13.0"
 percent-encoding = "=2.3.2"
-pkcs8 = "=0.11.0"
 poly1305 = { version = "=0.9.1", features = ["zeroize"] }
 polyval = { version = "=0.7.3", features = ["zeroize"] }
 proptest = "=1.12.0"
@@ -61,7 +53,6 @@ quoted_printable = "=0.5.2"
 rand = "=0.10.5"
 redb = "=5.0.1"
 rmp-serde = "=1.3.1"
-rsa = "=0.10.0"
 scrypt = "=0.12.0"
 serde = "=1.0.230"
 serde_json = "=1.0.157"

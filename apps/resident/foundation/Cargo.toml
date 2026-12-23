@@ -15,7 +15,6 @@ redb = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 store = { workspace = true }
 suzunari-error = { workspace = true }
-tracing = { workspace = true }
 
 [dev-dependencies]
 rmp-serde = { workspace = true }
