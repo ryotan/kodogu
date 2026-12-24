@@ -24,7 +24,7 @@
         "@storybook/addon-docs": "11.0.7",
         "@storybook/addon-vitest": "11.0.7",
         "@storybook/react-vite": "11.0.7",
-        "@tanstack/eslint-plugin-query": "5.108.7",
+        "@tanstack/eslint-plugin-query": "5.108.8",
         "@tanstack/eslint-plugin-router": "1.163.0",
         "@tanstack/history": "1.162.5",
         "@tanstack/react-form": "1.33.6",
