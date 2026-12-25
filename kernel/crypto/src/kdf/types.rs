@@ -260,26 +260,41 @@ pub enum ScryptParamsError {
     /// The `scrypt` crate rejects the parameters.
     #[suzu(display("the scrypt crate rejects log_n = {log_n}, r = {r}, p = {p}"))]
     Rejected { log_n: u8, r: u32, p: u32, source: scrypt::errors::InvalidParams },
+
+    /// Deriving a key with the parameters needs more memory than the limit.
+    #[suzu(display(
+        "scrypt with log_n = {log_n}, r = {r}, p = {p} needs {required} bytes of memory, more than the limit of {limit}"
+    ))]
+    MemoryLimitExceeded { log_n: u8, r: u32, p: u32, required: u128, limit: u64 },
 }
 
 /// Scrypt parameters with N larger than 1 and r × p below 2^30 (RFC 7914), otherwise validated by the `scrypt` crate.
 ///
 /// N is not required to be below 2^(128 × `r` / 8). RFC 7914 states this limit, but its erratum 5971 (status Reported)
 /// proposes to remove it, and scrypt 0.12 does not check it.
+///
+/// The memory that deriving a key needs is limited, because the `scrypt` crate panics or aborts the process instead of
+/// reporting an error when it cannot allocate it.
 #[derive(Debug, Clone)]
 pub struct ScryptParams(scrypt::Params);
 
 impl ScryptParams {
+    /// The memory limit in bytes that [`Self::new`] and [`Self::try_new`] apply: 129 MiB.
+    ///
+    /// The `scrypt` crate's recommended parameters need 128 MiB for N, and slightly more for r and p. The remaining
+    /// 1 MiB leaves room for a larger p with the same N and r.
+    pub const DEFAULT_MEMORY_LIMIT: u64 = 129 * 1024 * 1024;
+
     /// The `scrypt` crate's recommended parameters ([`scrypt::Params::RECOMMENDED`]).
     pub fn recommended() -> Self {
         Self(scrypt::Params::RECOMMENDED)
     }
 
-    /// Creates parameters.
+    /// Creates parameters that need at most [`Self::DEFAULT_MEMORY_LIMIT`] bytes of memory.
     ///
     /// # Panics
     ///
-    /// Panics if the parameters are invalid (see [`Self::try_new`]).
+    /// Panics if the parameters are invalid or need more memory (see [`Self::try_new`]).
     pub fn new(log_n: u8, r: u32, p: u32) -> Self {
         match Self::try_new(log_n, r, p) {
             Ok(params) => params,
@@ -287,25 +302,47 @@ impl ScryptParams {
         }
     }
 
-    /// Creates parameters with validation. For runtime input.
+    /// Creates parameters that need at most [`Self::DEFAULT_MEMORY_LIMIT`] bytes of memory, with validation. For
+    /// runtime input.
     ///
-    /// Does not check that the 128 × `r` × 2^`log_n` bytes of memory can be allocated: deriving a key with parameters that
-    /// need more memory than is available panics or aborts the process, because the `scrypt` crate reports no error for it.
+    /// # Errors
+    /// See [`Self::try_new_with_memory_limit`].
+    pub fn try_new(log_n: u8, r: u32, p: u32) -> Result<Self, ScryptParamsError> {
+        Self::try_new_with_memory_limit(log_n, r, p, Self::DEFAULT_MEMORY_LIMIT)
+    }
+
+    /// Creates parameters that need at most `memory_limit` bytes of memory, with validation. For runtime input.
+    ///
+    /// Deriving a key needs 128 × `r` × (2^`log_n` + `p` + 1) bytes. It still panics or aborts the process when less
+    /// memory than that is available, even within the limit. The limit does not bound the computation time, which also
+    /// grows with `p`.
     ///
     /// # Errors
     /// - [`ScryptParamsError::CostTooSmall`] if N = 2^`log_n` is not larger than 1 (RFC 7914)
     /// - [`ScryptParamsError::BlockProductTooLarge`] if `r` × `p` is not below 2^30 (RFC 7914)
     /// - [`ScryptParamsError::Rejected`] if the `scrypt` crate rejects the parameters, e.g. zero `r` or `p`, or
     ///   memory for N = 2^`log_n` not fitting in `usize`
-    pub fn try_new(log_n: u8, r: u32, p: u32) -> Result<Self, ScryptParamsError> {
+    /// - [`ScryptParamsError::MemoryLimitExceeded`] if the parameters need more than `memory_limit` bytes
+    pub fn try_new_with_memory_limit(
+        log_n: u8,
+        r: u32,
+        p: u32,
+        memory_limit: u64,
+    ) -> Result<Self, ScryptParamsError> {
         // The `scrypt` crate accepts log_n = 0, an N of 1 that RFC 7914 does not allow.
         ensure!(log_n > 0, CostTooSmallSnafu { log_n });
         // scrypt 0.12 checks r × p < 2^30 with a u32 multiplication, which panics in debug builds when the product is
         // 2^32 or more, and in release builds can wrap around below 2^30 and pass.
         ensure!(u64::from(r) * u64::from(p) < 1 << 30, BlockProductTooLargeSnafu { r, p });
-        scrypt::Params::new(log_n, r, p)
-            .map(Self)
-            .context(RejectedSnafu { log_n, r, p })
+        let params = scrypt::Params::new(log_n, r, p).context(RejectedSnafu { log_n, r, p })?;
+
+        // The sizes of the buffers scrypt 0.12 allocates: 128 × r × N for V, 128 × r × p for B and 128 × r for T
+        let required = 128 * u128::from(r) * ((1u128 << log_n) + u128::from(p) + 1);
+        ensure!(
+            required <= u128::from(memory_limit),
+            MemoryLimitExceededSnafu { log_n, r, p, required, limit: memory_limit }
+        );
+        Ok(Self(params))
     }
 
     /// Returns log_n, the base-2 logarithm of the CPU/memory cost N.
@@ -552,14 +589,14 @@ mod tests {
     // The cases are generated from scrypt_params.pict and scrypt_params.seed beside this file. Their expected outcomes
     // follow RFC 7914, except for its limit on N that `ScryptParams` does not apply, and the conditions documented by
     // `scrypt::Params::new`, in the order `try_new` checks them. The cases limited to 64-bit targets need more memory
-    // than a 32-bit usize can express.
+    // than a 32-bit usize can express. `scrypt_memory_limit_cases!` covers the memory limit.
     macro_rules! scrypt_params_cases {
         ($($(#[$meta:meta])* $name:ident: ($log_n:expr, $r:expr, $p:expr, $error:expr $(,)?)),+ $(,)?) => {
             $($(#[$meta])*
             #[test]
             fn $name() {
                 let expected: Option<&str> = $error;
-                let actual = ScryptParams::try_new($log_n, $r, $p);
+                let actual = ScryptParams::try_new_with_memory_limit($log_n, $r, $p, u64::MAX);
                 assert_eq!(
                     actual.as_ref().map(|params| (params.log_n(), params.r(), params.p())).map_err(ToString::to_string),
                     expected.map_or(Ok(($log_n, $r, $p)), |message| Err(message.to_owned())),
@@ -733,6 +770,65 @@ mod tests {
         ),
     }
 
+    macro_rules! scrypt_memory_limit_cases {
+        ($($name:ident: ($params:expr, $error:expr $(,)?)),+ $(,)?) => {
+            $(#[test]
+            fn $name() {
+                let expected: Result<(), &str> = $error;
+                let actual: Result<ScryptParams, ScryptParamsError> = $params;
+                assert_eq!(actual.map(|_| ()).map_err(|error| error.to_string()), expected.map_err(str::to_owned));
+            })+
+        };
+    }
+
+    scrypt_memory_limit_cases! {
+        // 128 × 8 × (2^4 + 2 + 1) = 19456 bytes
+        test_scrypt_params_needing_exactly_the_memory_limit_are_accepted: (
+            ScryptParams::try_new_with_memory_limit(4, 8, 2, 19_456), Ok(()),
+        ),
+        test_scrypt_params_needing_one_byte_more_than_the_memory_limit_are_rejected: (
+            ScryptParams::try_new_with_memory_limit(4, 8, 2, 19_455),
+            Err("scrypt with log_n = 4, r = 8, p = 2 needs 19456 bytes of memory, more than the limit of 19455"),
+        ),
+        // 128 × 1 × (2^1 + p + 1) bytes, with the default limit of 135266304 bytes
+        test_scrypt_params_needing_exactly_the_default_memory_limit_are_accepted: (
+            ScryptParams::try_new(1, 1, 1_056_765), Ok(()),
+        ),
+        test_scrypt_params_needing_more_than_the_default_memory_limit_because_of_p_are_rejected: (
+            ScryptParams::try_new(1, 1, 1_056_766),
+            Err("scrypt with log_n = 1, r = 1, p = 1056766 needs 135266432 bytes of memory, \
+                 more than the limit of 135266304"),
+        ),
+        test_scrypt_params_needing_more_than_the_default_memory_limit_because_of_n_are_rejected: (
+            ScryptParams::try_new(18, 8, 1),
+            Err("scrypt with log_n = 18, r = 8, p = 1 needs 268437504 bytes of memory, \
+                 more than the limit of 135266304"),
+        ),
+        test_scrypt_params_over_the_default_memory_limit_are_accepted_with_a_higher_limit: (
+            ScryptParams::try_new_with_memory_limit(18, 8, 1, 268_437_504), Ok(()),
+        ),
+        test_scrypt_params_recommended_with_a_larger_p_are_accepted_by_default: (
+            ScryptParams::try_new(17, 8, 2), Ok(()),
+        ),
+        test_scrypt_params_invalid_and_over_the_memory_limit_are_reported_as_invalid: (
+            ScryptParams::try_new_with_memory_limit(18, 8, 0, 0),
+            Err("the scrypt crate rejects log_n = 18, r = 8, p = 0"),
+        ),
+    }
+
+    #[test]
+    fn test_scrypt_params_recommended_are_within_the_default_memory_limit() {
+        let recommended = ScryptParams::recommended();
+        let params = ScryptParams::try_new(recommended.log_n(), recommended.r(), recommended.p());
+        assert_eq!(params.unwrap(), recommended);
+    }
+
+    #[test]
+    #[should_panic(expected = "needs 268437504 bytes of memory, more than the limit of 135266304")]
+    fn test_scrypt_params_new_panics_over_the_default_memory_limit() {
+        ScryptParams::new(18, 8, 1);
+    }
+
     #[test]
     fn test_scrypt_params_rejected_by_scrypt_keep_its_error_as_source() {
         let error = ScryptParams::try_new(4, 0, 1).unwrap_err();
@@ -757,7 +853,7 @@ mod tests {
             p in proptest::prop_oneof![proptest::prelude::Just(0u32), 1u32..=1 << 17, proptest::prelude::any::<u32>()],
         ) {
             proptest::prop_assert_eq!(
-                ScryptParams::try_new(4, r, p).is_ok(),
+                ScryptParams::try_new_with_memory_limit(4, r, p, u64::MAX).is_ok(),
                 r > 0 && p > 0 && u64::from(r) * u64::from(p) < 1 << 30,
             );
         }
