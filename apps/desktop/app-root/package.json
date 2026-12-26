@@ -5,10 +5,12 @@
   "type": "module",
   "dependencies": {
     "@kodogu/desktop-foundation": "workspace:*",
+    "@kodogu/desktop-injection": "workspace:*",
     "@kodogu/desktop-routing": "workspace:*",
     "@radix-ui/themes": "catalog:default",
     "@tanstack/react-query": "catalog:default",
     "@tanstack/react-router": "catalog:default",
+    "@tauri-apps/api": "catalog:default",
     "react": "catalog:default",
     "react-dom": "catalog:default",
     "react-error-boundary": "catalog:default"

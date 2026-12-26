@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {expect, mocked, waitFor, within} from 'storybook/test';
+import {expect, fn, waitFor, within} from 'storybook/test';
 
-import {resizePopover} from '#commands/popover';
+import type {PopoverCommands} from '#commands/createPopoverCommands';
 
 import {PopoverLayout} from './PopoverLayout';
 
@@ -21,9 +21,12 @@ export const Sections: Story = {
   },
 };
 
+const resizePopover = fn<PopoverCommands['resize']>(() => Promise.resolve());
+
 export const ResizesPopover: Story = {
+  parameters: {foundationContext: {popoverCommands: {resize: resizePopover}}},
   beforeEach: () => {
-    mocked(resizePopover).mockClear();
+    resizePopover.mockClear();
   },
   play: async () => {
     await waitFor(async () => {

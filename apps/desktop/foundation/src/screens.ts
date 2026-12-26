@@ -1,16 +1,27 @@
 import {lazyRouteComponent} from '@tanstack/react-router';
 
-import type {FoundationScreens} from '@kodogu/desktop-routing/router';
+import type {BoundScreens, FoundationRouteId} from '@kodogu/desktop-routing/router';
 
 import {PopoverPendingLayout} from '#components/PopoverPendingLayout';
+import type {FoundationContext} from '#hooks/useFoundationContext';
+import {bindFoundationScreens} from '#hooks/useFoundationContext';
+import {loadAppConfig} from '#loaders/loadAppConfig';
 import {RootLayout} from '#screens/RootLayout';
 
-// The screens of the foundation by route ID. The package that creates the router attaches them. Each screen but the
-// root's is loaded when its route is first shown, as the router's automatic code splitting did while the screens were
-// in the route files; it splits only components that a route file names.
-export const foundationScreens = {
-  __root__: {component: RootLayout, pendingComponent: PopoverPendingLayout},
-  '/_app': {component: lazyRouteComponent(() => import('#screens/AppLayout'), 'AppLayout')},
-  '/_app/': {component: lazyRouteComponent(() => import('#screens/StarterPage'), 'StarterPage')},
-  '/popover': {component: lazyRouteComponent(() => import('#screens/PopoverLayout'), 'PopoverLayout')},
-} satisfies FoundationScreens;
+// The screens of the foundation. Each screen but the root's is loaded when its route is first shown, as
+// the router's automatic code splitting did while the screens were in the route files; it splits only components that
+// a route file names.
+export function foundationScreens(context: FoundationContext): BoundScreens<FoundationRouteId> {
+  return bindFoundationScreens(
+    context,
+    {
+      id: '__root__',
+      component: RootLayout,
+      pendingComponent: PopoverPendingLayout,
+      load: queryClient => loadAppConfig({queryClient, appConfigCommands: context.appConfigCommands}),
+    },
+    {id: '/_app', component: lazyRouteComponent(() => import('#screens/AppLayout'), 'AppLayout')},
+    {id: '/_app/', component: lazyRouteComponent(() => import('#screens/StarterPage'), 'StarterPage')},
+    {id: '/popover', component: lazyRouteComponent(() => import('#screens/PopoverLayout'), 'PopoverLayout')},
+  );
+}

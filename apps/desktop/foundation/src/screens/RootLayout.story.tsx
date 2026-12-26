@@ -2,15 +2,8 @@ import type {ReactElement} from 'react';
 import {useEffect} from 'react';
 
 import {QueryClientProvider} from '@tanstack/react-query';
-import {
-  createMemoryHistory,
-  createRootRouteWithContext,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router';
+import {createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider} from '@tanstack/react-router';
 
-import type {RouterContext} from '@kodogu/desktop-routing/router';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {create} from 'mutative';
 import {expect, waitFor} from 'storybook/test';
@@ -19,7 +12,9 @@ import {appConfigFixture} from '#commands/appConfig.fixture';
 import type {AppConfig} from '#config';
 import {CssColor} from '#config';
 import {createQueryClient} from '#createQueryClient';
-import {appConfigQuery} from '#hooks/useAppConfig';
+import {appConfigQueryKey} from '#hooks/useAppConfig';
+import {FoundationContextProvider} from '#hooks/useFoundationContext';
+import {fakeFoundationContext} from '#hooks/useFoundationContext.fixture';
 import {useStable} from '#hooks/useStable';
 
 import {RootLayout} from './RootLayout';
@@ -39,26 +34,27 @@ const tokenNames = [
 function RootExample(): ReactElement {
   const queryClient = useStable(() => {
     const client = createQueryClient();
-    client.setQueryData(appConfigQuery.queryKey, appConfigFixture);
+    client.setQueryData(appConfigQueryKey, appConfigFixture);
     return client;
   });
   const router = useStable(() => {
-    const root = createRootRouteWithContext<RouterContext>()({component: RootLayout});
+    const root = createRootRoute({component: RootLayout});
     const child = createRoute({getParentRoute: () => root, path: '/', component: () => <h1>Nested route</h1>});
     return createRouter({
       routeTree: root.addChildren([child]),
       history: createMemoryHistory({initialEntries: ['/']}),
-      context: {queryClient, loadBeforeFirstScreen: () => Promise.resolve()},
     });
   });
   useEffect(() => () => queryClient.clear(), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <button onClick={() => queryClient.setQueryData(appConfigQuery.queryKey, updatedConfig)} type='button'>
-        Change theme
-      </button>
-      <RouterProvider router={router} />
+      <FoundationContextProvider context={fakeFoundationContext()}>
+        <button onClick={() => queryClient.setQueryData(appConfigQueryKey, updatedConfig)} type='button'>
+          Change theme
+        </button>
+        <RouterProvider router={router} />
+      </FoundationContextProvider>
     </QueryClientProvider>
   );
 }

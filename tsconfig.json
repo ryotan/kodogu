@@ -3,7 +3,9 @@
   "references": [
     { "path": "apps/desktop/app-root" },
     { "path": "apps/desktop/foundation" },
+    { "path": "apps/desktop/injection" },
     { "path": "apps/desktop/routing" },
+    { "path": "tools/example/desktop" },
     { "path": "tooling" },
     { "path": "tsconfig.node.json" }
   ]
