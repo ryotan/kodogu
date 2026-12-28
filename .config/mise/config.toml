@@ -73,4 +73,4 @@ lockfile_platforms = [
 node = "26.15.1"
 bun = "1.5.0"
 "github:taiki-e/cargo-llvm-cov" = "v0.9.4"
-prek = "0.6.1"
+prek = "0.6.2"
