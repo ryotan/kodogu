@@ -1,8 +1,8 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    'github>ryotan/tempura//renovate/default.json5#v0.0.1',
-    'github>ryotan/tempura//renovate/copier.json5#v0.0.1',
+    'github>ryotan/tempura//renovate/default.json5#v0.0.2',
+    'github>ryotan/tempura//renovate/copier.json5#v0.0.2',
     ':pinAllExceptPeerDependencies',
   ],
   packageRules: [
