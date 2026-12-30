@@ -15,4 +15,4 @@ concurrency:
 jobs:
   workflow-lint:
     name: Workflow Lint
-    uses: ryotan/tempura/.github/workflows/workflow-lint.yaml@ed4fd08eaa7a7c2d7f02f4021a0a226c0e3c9bdb # v0.0.1
+    uses: ryotan/tempura/.github/workflows/workflow-lint.yaml@c92042c77a203b94841a58d42cb24217fdc63e38 # v0.0.2
